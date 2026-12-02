@@ -1,0 +1,8 @@
+{
+  "name": "Zara Conversion Studio — Uni Help Consultants",
+  "description": "Zara Conversion Studio for Uni Help Consultants (zara.unihelpconsultants.com, established 2014) — WhatsApp AI student lead conversion, website visitor widget, 50-chat Excel training, and automated follow-up rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
