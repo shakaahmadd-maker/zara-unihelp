@@ -25,6 +25,7 @@ import {
 } from './src/utils/emailValidator.ts';
 import type {
   AdminNotificationSettings,
+  AutomationRule,
   ChatApiRequest,
   ChatApiResponse,
   EscalationTicket,
@@ -120,6 +121,7 @@ interface ServerStore {
   webchatTokens: Record<string, string>;
   vapidKeys?: { publicKey: string; privateKey: string };
   pushSubscriptions: PushSubscriptionRecord[];
+  automationRules: AutomationRule[];
 }
 
 function sanitizeFaqItems(raw: unknown): KnowledgeBaseFaqItem[] {
@@ -153,18 +155,39 @@ function sanitizeFaqItems(raw: unknown): KnowledgeBaseFaqItem[] {
   return cleaned;
 }
 
+let didMigrateLegacyPersona = false;
+
+function isLegacyUniversityTutorsConfig(cfg?: Partial<KnowledgeBaseConfig> | null): boolean {
+  if (!cfg || typeof cfg !== 'object') return false;
+  const business = typeof cfg.businessName === 'string' ? cfg.businessName.trim() : '';
+  const agent = typeof cfg.agentName === 'string' ? cfg.agentName.trim() : '';
+  const site = typeof cfg.website === 'string' ? cfg.website.trim() : '';
+  return (
+    /university-tutors/i.test(business) ||
+    /university-tutors/i.test(site) ||
+    /^sara$/i.test(agent)
+  );
+}
+
 function loadStore(): ServerStore {
   try {
     if (fs.existsSync(STORE_PATH)) {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as Partial<ServerStore>;
-      const mergedConfig: KnowledgeBaseConfig = {
-        ...DEFAULT_KB_CONFIG,
-        ...(parsed.config || {}),
-        faqItems: Array.isArray(parsed.config?.faqItems)
-          ? sanitizeFaqItems(parsed.config.faqItems)
-          : DEFAULT_KB_CONFIG.faqItems,
-      };
+      const legacyDetected = isLegacyUniversityTutorsConfig(parsed.config);
+      if (legacyDetected) {
+        didMigrateLegacyPersona = true;
+        console.log('[Store migration] Migrating legacy Sara / University-Tutors persona to Zara / Uni Help Consultants.');
+      }
+      const mergedConfig: KnowledgeBaseConfig = legacyDetected
+        ? { ...DEFAULT_KB_CONFIG }
+        : {
+            ...DEFAULT_KB_CONFIG,
+            ...(parsed.config || {}),
+            faqItems: Array.isArray(parsed.config?.faqItems)
+              ? sanitizeFaqItems(parsed.config.faqItems)
+              : DEFAULT_KB_CONFIG.faqItems,
+          };
       const envAlertPhone = cleanEnvValue(process.env.ADMIN_ALERT_PHONE).replace(/\D/g, '');
       const defaultAdminNotification: AdminNotificationSettings = {
         enabled: true,
@@ -215,6 +238,12 @@ function loadStore(): ServerStore {
                 Boolean(s && typeof s.endpoint === 'string' && s.keys?.p256dh && s.keys?.auth)
             )
           : [],
+        automationRules: Array.isArray(parsed.automationRules)
+          ? parsed.automationRules.filter(
+              (r): r is AutomationRule =>
+                Boolean(r && typeof r.id === 'string' && typeof r.title === 'string')
+            )
+          : [],
       };
     }
   } catch (err) {
@@ -236,16 +265,20 @@ function loadStore(): ServerStore {
     },
     webchatTokens: {},
     pushSubscriptions: [],
+    automationRules: [],
   };
 }
 
 let store: ServerStore = loadStore();
+if (didMigrateLegacyPersona) {
+  persistStore();
+}
 
 function ensureVapidKeys(): { publicKey: string; privateKey: string } {
   const envPub = cleanEnvValue(process.env.VAPID_PUBLIC_KEY);
   const envPriv = cleanEnvValue(process.env.VAPID_PRIVATE_KEY);
   if (envPub && envPriv) {
-    webpush.setVapidDetails('mailto:alerts@university-tutors.com', envPub, envPriv);
+    webpush.setVapidDetails('mailto:alerts@unihelpconsultants.com', envPub, envPriv);
     return { publicKey: envPub, privateKey: envPriv };
   }
   if (!store.vapidKeys?.publicKey || !store.vapidKeys?.privateKey) {
@@ -257,7 +290,7 @@ function ensureVapidKeys(): { publicKey: string; privateKey: string } {
     persistStore();
   }
   webpush.setVapidDetails(
-    'mailto:alerts@university-tutors.com',
+    'mailto:alerts@unihelpconsultants.com',
     store.vapidKeys.publicKey,
     store.vapidKeys.privateKey
   );
@@ -528,57 +561,42 @@ function buildSmartFallbackReply(
 
   if (hasMedia && !studentText.trim()) {
     return isRomanUrdu
-      ? 'Main abhi ye file open nahi kar pa rahi — zara bata dein aapko kis subject mein help chahiye?'
-      : 'I could not review that file right now—could you tell me which academic task you need help with?';
+      ? 'Main abhi ye file open nahi kar pa rahi — zara bata dein aap kis country aur degree ke liye apply karna chahte hain?'
+      : 'I could not open that file right now—which study destination and degree program are you interested in?';
   }
 
   const isPricingOrUrgent =
-    /\b(price|pricing|cost|fee|fees|charge|charges|rate|urgent|rush|asap|human|specialist|manager|call|team|kitni|paise)\b/i.test(
+    /\b(price|pricing|cost|fee|fees|charge|charges|rate|urgent|rush|asap|human|specialist|manager|call|team|appointment|office|kitni|paise)\b/i.test(
       lower
     );
 
   if (lead?.qualificationComplete || hasMedia) {
-    return `Please wait for 1 minute, I will get back shortly. If you are genuinely looking for support please let us know.
-
-Create your account on our official portal today:
-
-👉 *https://university-tutors.com/auth*
-
-┌─────────────────────────────┐
-│  *PORTAL SERVICES:*          │
-│  ✔ Create Requests Instantly │
-│  ✔ Submit Your Tasks Easily  │
-│  ✔ Track Your Task Live      │
-│  ✔ Talk With Tutor Anytime   │
-└─────────────────────────────┘
-
-🔒 *100% Secure & Confidential Platform*
-
-💬 *Chat with Sara on WhatsApp:*
-Reply directly to this chat anytime to get started!`;
+    return isRomanUrdu
+      ? 'Shukriya! Main aapko abhi Uni Help Consultants ke senior advisor se connect kar rahi hoon.'
+      : 'Let me connect you back shortly with our senior Uni Help Consultants advisor.';
   }
 
   if (lead?.subject && !lead?.goalTimeline) {
     return isRomanUrdu
-      ? 'Iski exact deadline kya hai?'
-      : 'What is your exact deadline for this?';
+      ? 'Aap kis intake ya year ke liye apply karna chahte hain?'
+      : 'Which intake or target year are you planning to apply for?';
   }
 
   if (!lead?.subject && lead?.goalTimeline) {
     return isRomanUrdu
-      ? 'Ye kis subject ya topic ke liye hai?'
-      : 'Which subject or topic is this for?';
+      ? 'Aap kis country aur degree program ke liye apply karna chahte hain?'
+      : 'Which country and degree program are you interested in?';
   }
 
   if (isPricingOrUrgent) {
     return isRomanUrdu
-      ? 'Exact quote ke liye pehle subject aur details share kar dein.'
-      : 'Could you share the subject or file first so I can check exact pricing?';
+      ? 'Exact fee aur consultancy details ke liye pehle apna target country aur qualification share kar dein.'
+      : 'Could you share your target country and latest qualification first so I can guide you accurately?';
   }
 
   return isRomanUrdu
-    ? 'Salam! Aaj kis cheez mein help chahiye?'
-    : 'Hey! What are you working on today?';
+    ? 'Salam! Main Zara hoon Uni Help Consultants se. Aap kis country ya study program mein interested hain?'
+    : 'Hi! I am Zara from Uni Help Consultants. Which country or study-abroad program are you interested in?';
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
@@ -743,7 +761,7 @@ JSON OUTPUT (inspect any attached media FIRST before writing reply; keep reply b
         }
       } else {
         parts.push({
-          text: `[Client sent file "${msg.attachment.name}" (${mime || 'unknown'}) which could not be inspected inline. Ask them to resend as a clear photo/PDF or explain what academic task they need.]`,
+          text: `[Client sent file "${msg.attachment.name}" (${mime || 'unknown'}) which could not be inspected inline. Ask them to resend as a clear photo/PDF or explain their study-abroad inquiry.]`,
         });
       }
     }
@@ -757,7 +775,7 @@ JSON OUTPUT (inspect any attached media FIRST before writing reply; keep reply b
       });
     } else if (msg.role === 'user') {
       parts.push({
-        text: '[Client sent this media without a text caption. Inspect the media content carefully first, judge whether it is real academic material or irrelevant/meme/spam, and reply accordingly.]',
+        text: '[Client sent this media without a text caption. Inspect the media content carefully first, judge whether it is a real admission/study-abroad document (transcript, passport, IELTS/MOI, CV, university screenshot) or irrelevant/meme/spam, and reply accordingly.]',
       });
     }
     return {
@@ -798,7 +816,7 @@ JSON OUTPUT (inspect any attached media FIRST before writing reply; keep reply b
       }
       if (hadInline) {
         nextParts.unshift({
-          text: '[System: the client attached a media file (image/sticker/audio/video) that could not be decoded or opened. Do NOT assume it is an assignment. Set mediaRelevance="unreadable" and politely ask them to resend as a clear photo/PDF or explain their academic request in text.]',
+          text: '[System: the client attached a media file (image/sticker/audio/video) that could not be decoded or opened. Do NOT assume what it contains. Set mediaRelevance="unreadable" and politely ask them to resend as a clear photo/PDF or share their study-abroad details in text.]',
         });
       }
       return { role: turn.role, parts: nextParts };
@@ -2823,13 +2841,175 @@ app.post('/api/whatsapp/conversations/:phone/ai-followup', async (req, res) => {
   }
 });
 
+// Create or open a real WhatsApp student lead conversation in persistent store
+app.post('/api/whatsapp/conversations', (req, res) => {
+  const body = (req.body || {}) as {
+    name?: unknown;
+    phone?: unknown;
+    country?: unknown;
+    program?: unknown;
+    condition?: unknown;
+    customInstructions?: unknown;
+  };
+
+  const digits = typeof body.phone === 'string' ? body.phone.replace(/\D/g, '') : '';
+  if (digits.length < 8 || digits.length > 18) {
+    res.status(400).json({ error: 'Enter a valid WhatsApp number with country code (e.g. +92 300 1234567).' });
+    return;
+  }
+
+  const contactName =
+    typeof body.name === 'string' && body.name.trim()
+      ? body.name.trim().slice(0, 80)
+      : `+${digits}`;
+  const country = typeof body.country === 'string' && body.country.trim() ? body.country.trim().slice(0, 60) : undefined;
+  const program = typeof body.program === 'string' && body.program.trim() ? body.program.trim().slice(0, 120) : undefined;
+  const condition = typeof body.condition === 'string' && body.condition.trim() ? body.condition.trim().slice(0, 60) : 'process_not_started';
+  const customInstructions =
+    typeof body.customInstructions === 'string' && body.customInstructions.trim()
+      ? body.customInstructions.trim().slice(0, 2000)
+      : undefined;
+
+  const existing = store.conversations[digits];
+  if (existing) {
+    if (contactName && existing.contactName === `+${digits}`) existing.contactName = contactName;
+    if (country) existing.country = country;
+    if (program) existing.program = program;
+    if (condition) existing.condition = condition;
+    if (customInstructions) {
+      existing.customInstructions = customInstructions;
+      existing.customInstructionsUpdatedAt = formatTimestamp();
+    }
+    existing.lastActiveAt = new Date().toISOString();
+    persistStore();
+    broadcastSnapshot();
+    res.json({ conversation: existing, existed: true });
+    return;
+  }
+
+  const conv: LiveConversation = {
+    phone: digits,
+    channel: 'whatsapp',
+    contactName,
+    lastActiveAt: new Date().toISOString(),
+    aiPaused: false,
+    handoffReason: null,
+    country,
+    program,
+    condition,
+    docsSummary: condition === 'docs_sent' ? 'Documents Sent' : undefined,
+    customInstructions,
+    customInstructionsUpdatedAt: customInstructions ? formatTimestamp() : undefined,
+    leadProfile: {
+      subject: program || country || null,
+      academicLevel: null,
+      goalTimeline: null,
+      language: 'English',
+      qualificationComplete: false,
+    },
+    messages: [],
+  };
+
+  store.conversations[digits] = conv;
+  persistStore();
+  broadcastSnapshot();
+  res.status(201).json({ conversation: conv, existed: false });
+});
+
+// Update stage / condition / country / program metadata for a real conversation
+app.put('/api/whatsapp/conversations/:phone/stage', (req, res) => {
+  const conv = findConversationById(req.params.phone);
+  if (!conv) {
+    res.status(404).json({ error: 'Conversation not found.' });
+    return;
+  }
+
+  const body = (req.body || {}) as {
+    condition?: unknown;
+    country?: unknown;
+    program?: unknown;
+    docsSummary?: unknown;
+  };
+
+  if (typeof body.condition === 'string' && body.condition.trim()) {
+    conv.condition = body.condition.trim().slice(0, 60);
+  }
+  if (typeof body.country === 'string') {
+    conv.country = body.country.trim().slice(0, 60) || undefined;
+  }
+  if (typeof body.program === 'string') {
+    conv.program = body.program.trim().slice(0, 120) || undefined;
+  }
+  if (typeof body.docsSummary === 'string') {
+    conv.docsSummary = body.docsSummary.trim().slice(0, 120) || undefined;
+  }
+
+  persistStore();
+  broadcastSnapshot();
+  res.json({ conversation: conv });
+});
+
+// Real persisted Automation Rules CRUD
+app.get('/api/automation-rules', (_req, res) => {
+  res.json({ rules: store.automationRules || [] });
+});
+
+app.post('/api/automation-rules', (req, res) => {
+  const body = (req.body || {}) as Partial<AutomationRule>;
+  const title = typeof body.title === 'string' ? body.title.trim().slice(0, 120) : '';
+  if (!title) {
+    res.status(400).json({ error: 'Rule name is required.' });
+    return;
+  }
+  const rule: AutomationRule = {
+    id: `rule-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    title,
+    conditionKey: typeof body.conditionKey === 'string' ? body.conditionKey.trim().slice(0, 60) : 'idle_in_chat',
+    country: typeof body.country === 'string' && body.country.trim() ? body.country.trim().slice(0, 60) : 'All Countries',
+    waitHours: Math.max(1, Math.min(168, Number(body.waitHours) || 24)),
+    maxSends: Math.max(1, Math.min(10, Number(body.maxSends) || 3)),
+    prompt: typeof body.prompt === 'string' ? body.prompt.trim().slice(0, 1500) : '',
+    enabled: typeof body.enabled === 'boolean' ? body.enabled : true,
+    createdAt: new Date().toISOString(),
+  };
+  store.automationRules = [rule, ...(store.automationRules || [])].slice(0, 50);
+  persistStore();
+  res.status(201).json({ rule, rules: store.automationRules });
+});
+
+app.put('/api/automation-rules/:id', (req, res) => {
+  const rule = (store.automationRules || []).find((r) => r.id === req.params.id);
+  if (!rule) {
+    res.status(404).json({ error: 'Automation rule not found.' });
+    return;
+  }
+  const body = (req.body || {}) as Partial<AutomationRule>;
+  if (typeof body.enabled === 'boolean') rule.enabled = body.enabled;
+  if (typeof body.title === 'string' && body.title.trim()) rule.title = body.title.trim().slice(0, 120);
+  if (typeof body.prompt === 'string') rule.prompt = body.prompt.trim().slice(0, 1500);
+  persistStore();
+  res.json({ rule, rules: store.automationRules });
+});
+
+app.delete('/api/automation-rules/:id', (req, res) => {
+  const prevLen = (store.automationRules || []).length;
+  store.automationRules = (store.automationRules || []).filter((r) => r.id !== req.params.id);
+  if (store.automationRules.length === prevLen) {
+    res.status(404).json({ error: 'Automation rule not found.' });
+    return;
+  }
+  persistStore();
+  res.json({ ok: true, rules: store.automationRules });
+});
+
 // ============================================================================
 // Embeddable Website Chat Widget (/widget.js) & Secured /api/webchat/* Routes
 // ============================================================================
 
 const DEFAULT_WIDGET_ORIGINS = [
-  'https://university-tutors.com',
-  'https://www.university-tutors.com',
+  'https://unihelpconsultants.com',
+  'https://www.unihelpconsultants.com',
+  'https://zara.unihelpconsultants.com',
 ];
 
 function getConfiguredWidgetOrigins(): string[] {
@@ -2988,12 +3168,12 @@ const ALLOWED_WEBCHAT_UPLOAD_MIMES = new Set([
   'text/plain',
 ]);
 
-// Serve self-contained Shadow-DOM chat widget script for university-tutors.com
+// Serve self-contained Shadow-DOM chat widget script for unihelpconsultants.com
 app.get('/widget.js', (req, res) => {
   const studioOrigin = getRequestOrigin(req) || cleanEnvValue(process.env.APP_URL);
   const js = buildEmbeddableWidgetScript({
-    brandName: store.config.businessName || 'University-Tutors',
-    agentName: store.config.agentName || 'Sara',
+    brandName: store.config.businessName || 'Uni Help Consultants',
+    agentName: store.config.agentName || 'Zara',
     studioOrigin,
   });
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
@@ -3095,7 +3275,7 @@ app.get('/api/webchat/session/:sessionId', (req, res) => {
   res.json({ conversation: toPublicWebchatConversation(conv) });
 });
 
-// Receive a visitor message from university-tutors.com widget and reply via Sara AI
+// Receive a visitor message from unihelpconsultants.com widget and reply via Zara AI
 app.post('/api/webchat/messages', async (req, res) => {
   if (!applyWebchatCors(req, res)) return;
   if (!checkWebchatRateLimit(req)) {
@@ -3279,7 +3459,7 @@ app.post('/api/webchat/test-incoming', async (req, res) => {
     contactName: name?.trim().slice(0, 80) || 'Website Student',
     visitorEmail: resolvedEmail,
     visitorPhone: visitorPhone?.trim().slice(0, 30) || undefined,
-    pageUrl: sanitizeWebchatPageUrl(pageUrl) || 'https://university-tutors.com/',
+    pageUrl: sanitizeWebchatPageUrl(pageUrl) || 'https://unihelpconsultants.com/',
     lastActiveAt: new Date().toISOString(),
     aiPaused: false,
     handoffReason: null,
@@ -3348,13 +3528,13 @@ app.post('/api/tutor-chat/message', async (req, res) => {
     };
 
     const aiResult = await generateAgentReply(store.config, chatMessages, lead, {
-      chatInstructions: `You are chatting with ${studentName || 'Student'} regarding ${subject || 'their academic task'}. Act strictly as an expert human academic tutor. Never mention Sara and never reveal you are an AI.`,
+      chatInstructions: `You are Zara, an expert human study-abroad admissions advisor at Uni Help Consultants chatting with ${studentName || 'Student'} regarding ${subject || 'their study-abroad inquiry'}. Never reveal you are an AI.`,
     });
 
     res.json({ reply: aiResult.reply });
   } catch {
     res.json({
-      reply: `Please wait for 1 minute, I will get back shortly. If you are genuinely looking for support please let us know.\n\nCreate your account on our official portal today:\n\n👉 *https://university-tutors.com/auth*\n\n┌─────────────────────────────┐\n│  *PORTAL SERVICES:*          │\n│  ✔ Create Requests Instantly │\n│  ✔ Submit Your Tasks Easily  │\n│  ✔ Track Your Task Live      │\n│  ✔ Talk With Tutor Anytime   │\n└─────────────────────────────┘\n\n🔒 *100% Secure & Confidential Platform*`,
+      reply: 'Let me connect you back shortly with our senior Uni Help Consultants advisor.',
     });
   }
 });
@@ -3473,10 +3653,10 @@ app.get('/api/clients/export.csv', (req, res) => {
 
   const fileName =
     channelParam === 'website'
-      ? 'university-tutors-website-clients.csv'
+      ? 'unihelp-website-leads.csv'
       : channelParam === 'whatsapp'
-      ? 'university-tutors-whatsapp-clients.csv'
-      : 'university-tutors-all-clients.csv';
+      ? 'unihelp-whatsapp-leads.csv'
+      : 'unihelp-all-leads.csv';
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);

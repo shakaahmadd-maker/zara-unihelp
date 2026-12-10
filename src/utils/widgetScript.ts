@@ -13,8 +13,8 @@ export interface WidgetScriptDefaults {
  */
 export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): string {
   const safeDefaultsJson = JSON.stringify({
-    brandName: defaults.brandName || 'University-Tutors',
-    agentName: defaults.agentName || 'Sara',
+    brandName: defaults.brandName || 'Uni Help Consultants',
+    agentName: defaults.agentName || 'Zara',
     studioOrigin: defaults.studioOrigin || '',
   });
 
@@ -42,8 +42,8 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
   }
 
   var STUDIO_ORIGIN = resolveStudioOrigin();
-  var BRAND_NAME = (scriptEl && scriptEl.getAttribute('data-brand')) || DEFAULTS.brandName || 'University-Tutors';
-  var AGENT_NAME = (scriptEl && scriptEl.getAttribute('data-agent')) || DEFAULTS.agentName || 'Sara';
+  var BRAND_NAME = (scriptEl && scriptEl.getAttribute('data-brand')) || DEFAULTS.brandName || 'Uni Help Consultants';
+  var AGENT_NAME = (scriptEl && scriptEl.getAttribute('data-agent')) || DEFAULTS.agentName || 'Zara';
 
   var DISPOSABLE_DOMAINS = [
     'mailinator.com', 'mailinator.net', 'mailinator.org',
@@ -148,7 +148,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
 
   function validateEmailLocally(raw) {
     if (typeof raw !== 'string' || !raw.trim()) {
-      return { ok: false, error: 'Please enter your email address so our coordinator can follow up.' };
+      return { ok: false, error: 'Please enter your email address so our admissions advisor can follow up.' };
     }
     var email = raw.trim().toLowerCase();
     if (email.length > 254) {
@@ -208,7 +208,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
       (FAKE_LOCALS[local] && CONSUMER_WEBMAIL[domain]) ||
       /^(.)\\1{2,}$/.test(primaryLabel)
     ) {
-      return { ok: false, error: 'Please use your real email address so our coordinator can send your quote.' };
+      return { ok: false, error: 'Please use your real email address so our admissions advisor can follow up.' };
     }
 
     if (isDisposableDomain(domain)) {
@@ -246,7 +246,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
   var hasPrefilledValidEmail = false;
 
   try {
-    var prefill = window.UniversityTutorsChatUser;
+    var prefill = window.UniHelpChatUser || window.UniversityTutorsChatUser;
     if (prefill && typeof prefill === 'object') {
       if (typeof prefill.name === 'string') visitorInfo.name = prefill.name.trim().slice(0, 80);
       if (typeof prefill.email === 'string') {
@@ -362,7 +362,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
   titleEl.textContent = AGENT_NAME + ' · ' + BRAND_NAME;
   var subEl = document.createElement('p');
   subEl.className = 'ut-sub';
-  subEl.textContent = 'Academic Coordinator · Replies in seconds';
+  subEl.textContent = 'Study Abroad Advisor · Replies in seconds';
   headerText.appendChild(titleEl);
   headerText.appendChild(subEl);
 
@@ -410,7 +410,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
 
   var gateDesc = document.createElement('p');
   gateDesc.className = 'ut-gate-desc';
-  gateDesc.textContent = 'Enter your email so our academic coordinator can send your tutor quote and follow up if you close the page.';
+  gateDesc.textContent = 'Enter your email so ' + AGENT_NAME + ' at ' + BRAND_NAME + ' can send your university shortlist and follow up if you close the page.';
 
   var nameField = document.createElement('div');
   nameField.className = 'ut-field';
@@ -432,7 +432,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
   var emailInput = document.createElement('input');
   emailInput.type = 'email';
   emailInput.required = true;
-  emailInput.placeholder = 'you@university.edu';
+  emailInput.placeholder = 'you@example.com';
   emailInput.value = visitorInfo.email || prefilledDraftEmail;
   emailField.appendChild(emailLabel);
   emailField.appendChild(emailInput);
@@ -502,7 +502,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
   var attachBtn = document.createElement('button');
   attachBtn.type = 'button';
   attachBtn.className = 'ut-attach-btn';
-  attachBtn.title = 'Attach rubric, syllabus, or image';
+  attachBtn.title = 'Attach transcript, passport, CV, or image';
   attachBtn.setAttribute('aria-label', 'Attach file');
   attachBtn.textContent = '+';
 
@@ -646,7 +646,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
       {
         id: 'welcome',
         role: 'assistant',
-        text: 'Hey! I\\'m ' + AGENT_NAME + ' from ' + BRAND_NAME + '. What are you working on today?',
+        text: 'Hi! I\\'m ' + AGENT_NAME + ' from ' + BRAND_NAME + '. Which country or study-abroad program are you interested in?',
         timestamp: '',
       },
     ];
@@ -663,7 +663,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
       if (!isUser) {
         var sender = document.createElement('div');
         sender.className = 'ut-sender';
-        sender.textContent = m.role === 'human_agent' ? 'Academic Coordinator' : AGENT_NAME;
+        sender.textContent = m.role === 'human_agent' ? 'Senior Advisor' : AGENT_NAME;
         bubble.appendChild(sender);
       }
 
@@ -745,7 +745,7 @@ export function buildEmbeddableWidgetScript(defaults: WidgetScriptDefaults): str
     var contact = getContactPayload();
     var emailCheck = validateEmailLocally(contact.email);
     if (!emailCheck.ok) {
-      var localErr = new Error(emailCheck.error || 'Please enter a valid email address so our coordinator can follow up.');
+      var localErr = new Error(emailCheck.error || 'Please enter a valid email address so our admissions advisor can follow up.');
       localErr.suggestion = emailCheck.suggestion || null;
       return Promise.reject(localErr);
     }

@@ -103,6 +103,18 @@ export interface ReplyMediaAttachment {
   isVoiceNote?: boolean;
 }
 
+export interface AutomationRule {
+  id: string;
+  title: string;
+  conditionKey: string;
+  country: string;
+  waitHours: number;
+  maxSends: number;
+  prompt: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
 export interface LiveConversation {
   phone: string;
   channel?: 'whatsapp' | 'website';
@@ -115,6 +127,10 @@ export interface LiveConversation {
   handoffReason: string | null;
   customInstructions?: string;
   customInstructionsUpdatedAt?: string;
+  condition?: string;
+  country?: string;
+  program?: string;
+  docsSummary?: string;
   leadProfile: LeadProfile;
   messages: LiveConversationMessage[];
 }

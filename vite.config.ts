@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js'],
         manifest: {
           id: '/',
-          name: 'Coordinator Studio — University-Tutors',
-          short_name: 'Sara Studio',
+          name: 'Zara Studio — Uni Help Consultants',
+          short_name: 'Zara Studio',
           description:
-            'Live WhatsApp & Website AI Coordinator Studio with real-time alerts and media replies.',
+            'Live WhatsApp & Website AI Admissions Studio for Uni Help Consultants.',
           theme_color: '#075E54',
           background_color: '#F8FAFC',
           display: 'standalone',

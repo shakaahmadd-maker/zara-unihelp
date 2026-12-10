@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zara Conversion Studio — Uni Help Consultants</title>
+  <meta name="description" content="Live WhatsApp and Website Admissions Studio for Zara at Uni Help Consultants." />
+  <meta property="og:title" content="Zara Conversion Studio — Uni Help Consultants" />
+  <meta property="og:description" content="Live WhatsApp and Website Admissions Studio for Zara at Uni Help Consultants." />
+  <meta name="theme-color" content="#075E54" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +25,6 @@
       font-size: 11.5px;
       line-height: 1.4;
     }
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -34,13 +39,11 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    /* WhatsApp-inspired soft chat wallpaper */
     .wa-chat-bg {
       background-color: #efeae2;
       background-image: radial-gradient(#d6cfc2 0.75px, transparent 0.75px);
       background-size: 16px 16px;
     }
-    /* Hide horizontal scrollbar on mobile chip bars while keeping touch scroll */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -52,25 +55,20 @@
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden pb-14 lg:pb-0 text-[11.5px]">
 
-  <!-- Toast Notification Banner (Positioned cleanly at top) -->
+  <!-- Toast Notification Banner -->
   <div id="toast-container" class="fixed top-12 right-3 left-3 sm:left-auto sm:right-4 z-50 flex flex-col gap-1 pointer-events-none"></div>
 
-  <!-- Sleek Centered Docked Floating Quick-Action Bar (Positioned cleanly above the icon-only footer) -->
+  <!-- Centered Floating Quick-Action Bar -->
   <div id="floating-fab-container" class="fixed bottom-[44px] lg:bottom-4 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5">
-    <!-- Expandable Quick Action Drawer -->
     <div id="fab-menu" class="hidden items-center gap-1.5 bg-slate-900/95 backdrop-blur-xs text-white px-2.5 py-1.5 rounded-full shadow-xl border border-slate-700/80 transition-all">
       <button onclick="toggleFabMenu(); openBatchModal();" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-[10px] font-semibold transition whitespace-nowrap">
-        <span>⚡ Bulk (<span id="fab-batch-count">8</span>)</span>
+        <span>⚡ Bulk (<span id="fab-batch-count">0</span>)</span>
       </button>
       <button onclick="toggleFabMenu(); openNewLeadModal();" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-semibold transition whitespace-nowrap">
         <span>+ Lead</span>
       </button>
-      <button onclick="toggleFabMenu(); simulateIncomingStudent();" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-semibold transition whitespace-nowrap">
-        <span>🧪 Sim Lead</span>
-      </button>
     </div>
 
-    <!-- Compact Centered Floating Pill Trigger -->
     <button
       id="fab-main-btn"
       onclick="toggleFabMenu()"
@@ -87,7 +85,6 @@
   <!-- Top Navigation Bar -->
   <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 px-2.5 sm:px-4 lg:px-5 py-1.5 lg:py-2 sticky top-0 z-30">
     <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-2">
-      <!-- Brand + Desktop Nav Tabs -->
       <div class="flex items-center gap-3 lg:gap-5 min-w-0">
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="w-6 h-6 rounded-md bg-emerald-800 text-white flex items-center justify-center font-bold text-[11px] shadow-xs">
@@ -95,30 +92,29 @@
           </div>
           <div class="leading-none">
             <span class="font-bold text-slate-900 text-xs tracking-tight block">Zara Studio</span>
-            <span class="text-[9px] text-emerald-700 font-medium lg:hidden block mt-0.5">Uni Help · WhatsApp Ready</span>
+            <span id="mobile-status-subtitle" class="text-[9px] text-slate-500 font-medium lg:hidden block mt-0.5">Uni Help Consultants</span>
           </div>
         </div>
 
         <nav class="hidden lg:flex items-center gap-1 text-[11px] font-medium" id="main-tabs">
           <button onclick="switchMainTab('inbox')" data-tab="inbox" class="main-tab-btn px-2.5 py-1.5 rounded-lg text-emerald-800 font-semibold border-b-2 border-emerald-800 rounded-b-none transition">
-            Live Inbox <span id="nav-inbox-count" class="ml-1 text-[9.5px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">8</span>
+            Live Inbox <span id="nav-inbox-count" class="ml-1 text-[9.5px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">0</span>
           </button>
           <button onclick="switchMainTab('visitors')" data-tab="visitors" class="main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
-            Website Visitors <span id="nav-visitor-count" class="ml-1 text-[9.5px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-full">3</span>
+            Website Visitors <span id="nav-visitor-count" class="ml-1 text-[9.5px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-full">0</span>
           </button>
           <button onclick="switchMainTab('kb')" data-tab="kb" class="main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
-            Knowledge Base &amp; Excel (50 Chats)
+            Knowledge Base <span id="nav-kb-count" class="ml-1 text-[9.5px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
           </button>
           <button onclick="switchMainTab('automation')" data-tab="automation" class="main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
-            Auto-Followup Rules
+            Auto-Followup Rules <span id="nav-rules-count" class="ml-1 text-[9.5px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full">0</span>
           </button>
           <button onclick="switchMainTab('whatsapp')" data-tab="whatsapp" class="main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
-            WhatsApp &amp; DB Sync
+            WhatsApp &amp; Sync
           </button>
         </nav>
       </div>
 
-      <!-- Right Global Controls -->
       <div class="flex items-center gap-1 shrink-0">
         <button id="sound-toggle-btn" onclick="toggleSound()" class="flex items-center gap-1 p-1 sm:px-2 sm:py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[10px] font-medium text-slate-700 transition" title="Toggle Notification Sound">
           <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -128,7 +124,7 @@
         </button>
 
         <button onclick="openBatchModal()" class="flex items-center gap-1 px-2 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-semibold shadow-xs transition">
-          <span>⚡ Bulk (<span id="batch-count-badge">8</span>)</span>
+          <span>⚡ Bulk (<span id="batch-count-badge">0</span>)</span>
         </button>
 
         <button onclick="openNewLeadModal()" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold shadow-xs transition">
@@ -140,18 +136,17 @@
 
   <!-- Sub-header breadcrumb -->
   <div class="hidden lg:flex max-w-[1600px] w-full mx-auto px-4 lg:px-5 pt-2 pb-0.5 flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
-    <div>Uni Help Consultants · <span class="text-slate-700 font-medium">zara.unihelpconsultants.com</span> · Agent: Zara · WhatsApp Ready</div>
-    <div class="flex items-center gap-1.5">
-      <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        Auto-Filter &amp; Scheduled Follow-Ups Active
-      </span>
+    <div>
+      <span id="header-brand-name">Uni Help Consultants</span> ·
+      <span id="header-host" class="text-slate-700 font-medium"></span> ·
+      Agent: <span id="header-agent-name" class="text-slate-700 font-medium">Zara</span>
+    </div>
+    <div id="header-live-status" class="flex items-center gap-1.5 text-slate-500 font-medium">
+      Checking live connection...
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MOBILE BOTTOM APP NAVIGATION BAR (< 1024px) — ICONS ONLY  -->
-  <!-- ========================================================= -->
+  <!-- MOBILE BOTTOM APP NAVIGATION BAR (< 1024px) — ICONS ONLY -->
   <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg">
     <button onclick="switchMainTab('inbox')" data-tab="inbox" aria-label="Inbox" title="Inbox" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-emerald-800 bg-emerald-50 flex-1 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
@@ -159,59 +154,57 @@
     <button onclick="switchMainTab('visitors')" data-tab="visitors" aria-label="Website Visitors" title="Website Visitors" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
     </button>
-    <button onclick="switchMainTab('kb')" data-tab="kb" aria-label="50-Chat Knowledge Base" title="50-Chat Knowledge Base" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
+    <button onclick="switchMainTab('kb')" data-tab="kb" aria-label="Knowledge Base" title="Knowledge Base" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
     </button>
     <button onclick="switchMainTab('automation')" data-tab="automation" aria-label="Auto-Followup Rules" title="Auto-Followup Rules" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
     </button>
-    <button onclick="switchMainTab('whatsapp')" data-tab="whatsapp" aria-label="WhatsApp & DB Sync" title="WhatsApp & DB Sync" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
+    <button onclick="switchMainTab('whatsapp')" data-tab="whatsapp" aria-label="WhatsApp & Sync" title="WhatsApp & Sync" class="mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
     </button>
   </nav>
 
   <!-- ========================================================= -->
-  <!-- TAB 1: LIVE INBOX (RESTORED FULL 2-PANE STUDIO + MOBILE)  -->
+  <!-- TAB 1: LIVE WHATSAPP INBOX                                -->
   <!-- ========================================================= -->
   <main id="view-inbox" class="max-w-[1600px] w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-2.5 flex-1 flex flex-col gap-2.5">
 
     <!-- Top Filter Chips & Country/Sort Bar -->
     <div id="inbox-filter-bar" class="bg-white border border-slate-200 rounded-xl p-2 sm:p-2.5 shadow-xs space-y-2">
-      <!-- Horizontal Scrollable Condition Filter Chips -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button onclick="setFilter('all')" data-filter="all" class="filter-chip ring-2 ring-emerald-700 font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-[10px] whitespace-nowrap transition">
-          All (8)
+          All (0)
         </button>
         <button onclick="setFilter('process_started')" data-filter="process_started" class="filter-chip px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-medium whitespace-nowrap transition">
-          🚀 Started (2)
+          🚀 Started (0)
         </button>
         <button onclick="setFilter('process_not_started')" data-filter="process_not_started" class="filter-chip px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 text-[10px] font-medium whitespace-nowrap transition">
-          ⏸ Not Started (1)
+          ⏸ Not Started (0)
         </button>
         <button onclick="setFilter('idle_in_chat')" data-filter="idle_in_chat" class="filter-chip px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] font-medium whitespace-nowrap transition">
-          💤 Idle Chat (1)
+          💤 Idle Chat (0)
         </button>
         <button onclick="setFilter('interested')" data-filter="interested" class="filter-chip px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-medium whitespace-nowrap transition">
-          ⭐ Interested (1)
+          ⭐ Interested (0)
         </button>
         <button onclick="setFilter('other_countries')" data-filter="other_countries" class="filter-chip px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-medium whitespace-nowrap transition">
-          🌍 Other Countries (1)
+          🌍 Other Countries (0)
         </button>
         <button onclick="setFilter('docs_sent')" data-filter="docs_sent" class="filter-chip px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[10px] font-medium whitespace-nowrap transition">
-          📄 Docs Sent (1)
+          📄 Docs Sent (0)
         </button>
         <button onclick="setFilter('pending_docs')" data-filter="pending_docs" class="filter-chip px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 text-[10px] font-medium whitespace-nowrap transition">
-          ⏳ Pending Docs (1)
+          ⏳ Pending Docs (0)
         </button>
         <button onclick="setFilter('budget_issue')" data-filter="budget_issue" class="filter-chip px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-medium whitespace-nowrap transition">
-          💰 Budget Issues (1)
+          💰 Budget Issues (0)
         </button>
         <button onclick="setFilter('german_track')" data-filter="german_track" class="filter-chip px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[10px] font-medium whitespace-nowrap transition">
-          🇩🇪 German A1–B2 (1)
+          🇩🇪 German A1–B2 (0)
         </button>
       </div>
 
-      <!-- Country Filter, Sort, & CSV Controls -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
         <div class="flex items-center gap-1.5 flex-wrap">
           <select id="country-filter-select" onchange="setCountryFilter(this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-700">
@@ -220,6 +213,7 @@
             <option value="UK">🇬🇧 UK</option>
             <option value="Australia">🇦🇺 Australia</option>
             <option value="Canada">🇨🇦 Canada</option>
+            <option value="Europe">🇪🇺 Europe</option>
             <option value="Other">🌍 Other Countries</option>
           </select>
 
@@ -238,9 +232,12 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button onclick="exportFilteredCSV()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold transition">
-            📥 Export CSV
+          <button onclick="refreshLiveStore(true)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold transition">
+            ↻ Refresh
           </button>
+          <a href="/api/clients/export.csv?channel=whatsapp" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold transition">
+            📥 Export CSV
+          </a>
         </div>
       </div>
     </div>
@@ -248,14 +245,13 @@
     <!-- Main 2-Pane Split Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-[560px]">
 
-      <!-- LEFT PANE: Student WhatsApp Queue + Checkboxes -->
+      <!-- LEFT PANE: Live WhatsApp Queue -->
       <div id="mobile-list-pane" class="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-xs flex flex-col overflow-hidden">
-        <!-- Search & Select-All Header -->
         <div class="p-2.5 border-b border-slate-100 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label class="flex items-center gap-1.5 text-[10.5px] font-semibold text-slate-700 cursor-pointer">
               <input id="select-all-checkbox" type="checkbox" onchange="toggleSelectAllVisible(this.checked)" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-800 focus:ring-emerald-700" />
-              <span>Select All (<span id="visible-thread-count">8</span>)</span>
+              <span>Select All (<span id="visible-thread-count">0</span>)</span>
             </label>
             <span class="text-[10px] text-slate-400">WhatsApp Live Queue</span>
           </div>
@@ -268,7 +264,6 @@
             class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:border-emerald-700"
           />
 
-          <!-- Bulk Selection Action Banner -->
           <div id="bulk-selection-bar" class="hidden bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
             <span id="bulk-selection-label" class="text-[10px] font-bold text-amber-900">0 selected</span>
             <div class="flex items-center gap-1.5">
@@ -282,132 +277,142 @@
           </div>
         </div>
 
-        <!-- Student Thread List -->
         <div id="lead-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[65vh] lg:max-h-[68vh]"></div>
       </div>
 
-      <!-- RIGHT PANE: Conversation + Zara Instructions Panel -->
+      <!-- RIGHT PANE: Active Live WhatsApp Conversation -->
       <div id="mobile-chat-pane" class="hidden lg:flex lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-xs flex-col overflow-hidden">
 
-        <!-- Conversation Top Bar -->
-        <div class="p-2.5 sm:px-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
-          <div class="flex items-center gap-2 min-w-0">
-            <!-- Mobile Back Button -->
-            <button onclick="closeMobileChat()" class="lg:hidden p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0" aria-label="Back to leads">
-              ←
-            </button>
-            <div id="active-avatar" class="w-8 h-8 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0">
-              AR
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h2 id="active-name" class="font-bold text-xs text-slate-900 truncate">Ali Raza</h2>
-                <span id="active-phone" class="text-[10px] text-slate-500">+92 300 4819201</span>
-                <span id="active-condition-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Budget Issues</span>
-              </div>
-              <p id="active-meta" class="text-[10px] text-slate-500 truncate mt-0.5">
-                Target: <strong class="text-slate-700">Germany (MS Data Science)</strong> · BSCS · 3.10 CGPA
-              </p>
-            </div>
+        <!-- Empty State when no conversation selected -->
+        <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/50">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center font-bold text-base mb-3">
+            Z
           </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <select id="active-condition-select" onchange="updateStudentCondition(this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-700">
-              <option value="process_started">🚀 Process Started</option>
-              <option value="process_not_started">⏸ Not Started</option>
-              <option value="idle_in_chat">💤 Idle Chat</option>
-              <option value="interested">⭐ Interested</option>
-              <option value="other_countries">🌍 Other Countries</option>
-              <option value="docs_sent">📄 Docs Sent</option>
-              <option value="pending_docs">⏳ Pending Docs</option>
-              <option value="budget_issue">💰 Budget Issues</option>
-              <option value="german_track">🇩🇪 German A1–B2</option>
-            </select>
-
-            <button id="toggle-ai-btn" onclick="toggleStudentAI()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[10px] font-semibold flex items-center gap-1 transition">
-              <span>⏸ Pause AI</span>
-            </button>
-          </div>
+          <h3 class="text-xs font-bold text-slate-800">No Conversation Selected</h3>
+          <p class="text-[11px] text-slate-500 mt-1 max-w-sm">
+            Real incoming WhatsApp messages sent to your connected Uni Help Consultants number appear here automatically. You can also click <strong>+ New Student</strong> to start a real thread.
+          </p>
         </div>
 
-        <!-- Zara Instructions & One-Tap Follow-up Card -->
-        <div class="bg-emerald-50/60 border-b border-slate-200 px-3 py-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-950">
-              <span>✦ Zara Instructions for <span id="instr-student-name">Ali Raza</span></span>
-              <span id="instr-saved-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[9px]">Saved ✓</span>
+        <!-- Active Conversation Container -->
+        <div id="chat-active-container" class="hidden flex-1 flex-col overflow-hidden">
+          <!-- Conversation Top Bar -->
+          <div class="p-2.5 sm:px-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="closeMobileChat()" class="lg:hidden p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0" aria-label="Back to leads">
+                ←
+              </button>
+              <div id="active-avatar" class="w-8 h-8 rounded-full bg-emerald-800 text-white font-bold text-[11px] flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h2 id="active-name" class="font-bold text-xs text-slate-900 truncate"></h2>
+                  <span id="active-phone" class="text-[10px] text-slate-500"></span>
+                  <span id="active-condition-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full"></span>
+                </div>
+                <p id="active-meta" class="text-[10px] text-slate-500 truncate mt-0.5"></p>
+              </div>
             </div>
-            <button id="collapse-instr-btn" onclick="toggleInstructionsCollapse()" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800">
-              Hide ▲
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select id="active-condition-select" onchange="updateStudentCondition(this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-700">
+                <option value="process_started">🚀 Process Started</option>
+                <option value="process_not_started">⏸ Not Started</option>
+                <option value="idle_in_chat">💤 Idle Chat</option>
+                <option value="interested">⭐ Interested</option>
+                <option value="other_countries">🌍 Other Countries</option>
+                <option value="docs_sent">📄 Docs Sent</option>
+                <option value="pending_docs">⏳ Pending Docs</option>
+                <option value="budget_issue">💰 Budget Issues</option>
+                <option value="german_track">🇩🇪 German A1–B2</option>
+              </select>
+
+              <button id="toggle-ai-btn" onclick="toggleStudentAI()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[10px] font-semibold flex items-center gap-1 transition">
+                <span>⏸ Pause AI</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Zara Instructions & Real Follow-up Card -->
+          <div class="bg-emerald-50/60 border-b border-slate-200 px-3 py-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-950">
+                <span>✦ Zara Instructions for <span id="instr-student-name"></span></span>
+                <span id="instr-saved-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[9px]">Saved ✓</span>
+              </div>
+              <button id="collapse-instr-btn" onclick="toggleInstructionsCollapse()" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800">
+                Hide ▲
+              </button>
+            </div>
+
+            <div id="instructions-body" class="mt-1.5 space-y-1.5">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="applyPresetInstruction('budget')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  💰 Budget / Low-Tuition
+                </button>
+                <button onclick="applyPresetInstruction('docs')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  📄 Ask Transcripts &amp; Passport
+                </button>
+                <button onclick="applyPresetInstruction('german')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  🇩🇪 German A1–B2 Track
+                </button>
+                <button onclick="applyPresetInstruction('idle_nudge')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  💤 Re-engage Silent Chat
+                </button>
+                <button onclick="applyPresetInstruction('interested_close')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  ⭐ Convert Interested
+                </button>
+                <button onclick="applyPresetInstruction('other_countries')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
+                  🌍 Alternative Countries
+                </button>
+              </div>
+
+              <textarea
+                id="zara-instruction-input"
+                rows="2"
+                placeholder="Give Zara specific follow-up instructions for this student..."
+                class="w-full p-2 text-[11px] bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-700 resize-none"
+              ></textarea>
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="saveInstruction()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-semibold transition">
+                    Save Instructions
+                  </button>
+                  <button id="followup-now-btn" onclick="triggerZaraFollowUpNow()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold shadow-xs transition">
+                    🚀 Send Zara Follow-up Now
+                  </button>
+                </div>
+                <span id="instr-updated-label" class="text-[9.5px] text-slate-500"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- WhatsApp Messages Feed -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 wa-chat-bg min-h-[260px] max-h-[46vh]"></div>
+
+          <!-- Pending Attachment Bar -->
+          <div id="wa-attach-bar" class="hidden px-3 py-1.5 bg-emerald-50 border-t border-emerald-200 flex items-center justify-between text-[10.5px] text-emerald-900">
+            <span id="wa-attach-label" class="truncate"></span>
+            <button onclick="clearWaAttachment()" class="font-bold px-1.5 text-emerald-900 hover:text-rose-700">✕</button>
+          </div>
+
+          <!-- Real WhatsApp Human Counselor Reply Bar -->
+          <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
+            <input id="wa-file-input" type="file" class="hidden" accept="image/*,application/pdf,.docx,.doc,.txt,audio/*,video/*" onchange="handleWaFileSelected(event)" />
+            <button onclick="document.getElementById('wa-file-input').click()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition" title="Attach image, PDF, audio, or document">
+              📎
+            </button>
+            <input
+              id="manual-reply-input"
+              type="text"
+              onkeydown="if(event.key==='Enter') sendManualHumanReply()"
+              placeholder="Send a live WhatsApp reply as a human counselor..."
+              class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:border-emerald-700"
+            />
+            <button id="wa-send-btn" onclick="sendManualHumanReply()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold whitespace-nowrap transition">
+              Send ➤
             </button>
           </div>
-
-          <div id="instructions-body" class="mt-1.5 space-y-1.5">
-            <!-- Horizontal Scrollable Preset Triggers -->
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              <button onclick="applyPresetInstruction('budget')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                💰 Budget / Low-Tuition
-              </button>
-              <button onclick="applyPresetInstruction('docs')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                📄 Ask Transcripts &amp; Passport
-              </button>
-              <button onclick="applyPresetInstruction('german')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                🇩🇪 German A1–B2 Track
-              </button>
-              <button onclick="applyPresetInstruction('idle_nudge')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                💤 Re-engage Silent Chat
-              </button>
-              <button onclick="applyPresetInstruction('interested_close')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                ⭐ Convert Interested
-              </button>
-              <button onclick="applyPresetInstruction('other_countries')" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-emerald-600 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                🌍 Alternative Countries
-              </button>
-            </div>
-
-            <textarea
-              id="zara-instruction-input"
-              rows="2"
-              placeholder="Give Zara specific follow-up instructions for this student..."
-              class="w-full p-2 text-[11px] bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-700 resize-none"
-            ></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
-                <button onclick="saveInstruction()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-semibold transition">
-                  Save Instructions
-                </button>
-                <button onclick="triggerZaraFollowUpNow()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold shadow-xs transition">
-                  🚀 Send Zara Follow-up Now
-                </button>
-              </div>
-              <div class="flex items-center gap-1">
-                <button onclick="simulateStudentDocUpload()" class="px-2 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-[9.5px] font-semibold transition">
-                  📎 Sim Doc Upload
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- WhatsApp Messages Feed -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 wa-chat-bg min-h-[260px] max-h-[42vh]"></div>
-
-        <!-- Bottom Reply / Simulation Bar -->
-        <div class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-1.5">
-          <input
-            id="manual-reply-input"
-            type="text"
-            onkeydown="if(event.key==='Enter') sendManualHumanReply()"
-            placeholder="Type human counselor reply or test student message..."
-            class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] focus:outline-none focus:border-emerald-700"
-          />
-          <button onclick="simulateStudentIncomingReply()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10px] font-semibold whitespace-nowrap transition" title="Simulate this student messaging on WhatsApp">
-            🧪 Sim Student
-          </button>
-          <button onclick="sendManualHumanReply()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold whitespace-nowrap transition">
-            Send ➤
-          </button>
         </div>
       </div>
     </div>
@@ -417,98 +422,104 @@
   <!-- TAB 2: WEBSITE VISITORS & EMBEDDABLE WIDGET               -->
   <!-- ========================================================= -->
   <section id="view-visitors" class="hidden max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-4 flex-1 flex flex-col gap-4">
-    <!-- Top Banner: Widget Embed Snippet + Simulator Trigger -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
           <h2 class="text-sm font-bold text-slate-900">Website Visitors — unihelpconsultants.com</h2>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Zara Auto-Reply Active</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Live Widget Active</span>
         </div>
         <p class="text-[11px] text-slate-500 mt-1">
-          Every visitor landing on <strong class="text-slate-700">unihelpconsultants.com</strong> is greeted and qualified automatically by Zara, then synced straight to your WhatsApp &amp; Lead Database.
+          Real visitors chatting through the embedded widget on <strong class="text-slate-700">unihelpconsultants.com</strong> appear here in real time.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="simulateWebsiteVisitor()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-semibold shadow-xs transition">
-          🌐 Simulate New Website Visitor
-        </button>
+        <a href="/api/clients/export.csv?channel=website" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-semibold transition">
+          📥 Export Website Leads CSV
+        </a>
         <button onclick="copyWidgetSnippet()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[11px] font-semibold transition">
           📋 Copy Website Widget Code
         </button>
       </div>
     </div>
 
-    <!-- Embed Script Preview Card -->
+    <!-- Real Embed Script Card -->
     <div class="bg-slate-900 text-slate-100 rounded-xl p-3.5 text-[11px] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="space-y-1 overflow-x-auto">
-        <div class="text-[10px] text-emerald-400 font-semibold">Ready for unihelpconsultants.com (Paste before &lt;/body&gt;):</div>
-        <code id="widget-embed-code" class="font-mono text-[11px] text-slate-200 whitespace-nowrap">&lt;script src="https://zara.unihelpconsultants.com/widget.js" data-agent="zara" data-auto-whatsapp="true" async&gt;&lt;/script&gt;</code>
+        <div class="text-[10px] text-emerald-400 font-semibold">Paste before &lt;/body&gt; on unihelpconsultants.com:</div>
+        <code id="widget-embed-code" class="font-mono text-[11px] text-slate-200 whitespace-nowrap"></code>
       </div>
       <button onclick="copyWidgetSnippet()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold shrink-0 transition">
         Copy Script
       </button>
     </div>
 
-    <!-- Split View: Live Website Visitor Queue + Visitor Chat & WhatsApp Capture -->
+    <!-- Split View: Live Website Visitor Sessions -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-[480px]">
-      <!-- Left Visitor Sessions -->
       <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-xs flex flex-col overflow-hidden">
         <div class="p-3 border-b border-slate-100 flex items-center justify-between">
-          <span class="font-semibold text-xs text-slate-800">Active Website Visitors</span>
-          <span id="visitor-list-badge" class="text-[10px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">3</span>
+          <span class="font-semibold text-xs text-slate-800">Website Visitor Chats</span>
+          <span id="visitor-list-badge" class="text-[10px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">0</span>
         </div>
-        <div id="visitor-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+        <div id="visitor-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[60vh]"></div>
       </div>
 
-      <!-- Right Visitor Conversation -->
       <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-xs flex flex-col overflow-hidden">
-        <div class="p-3 sm:px-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 id="active-visitor-title" class="font-bold text-xs text-slate-900">Visitor #4092 · Lahore, PK</h3>
-              <span id="active-visitor-page" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">/study-in-germany</span>
-            </div>
-            <p id="active-visitor-wa" class="text-[10.5px] text-slate-500 mt-0.5">WhatsApp Captured: <strong class="text-emerald-700">+92 301 7741290</strong> · Auto-replied by Zara</p>
-          </div>
-          <button onclick="moveVisitorToWhatsAppInbox()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold transition">
-            📲 Move to WhatsApp Live Inbox
-          </button>
+        <div id="visitor-empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/50">
+          <h3 class="text-xs font-bold text-slate-800">No Website Visitor Selected</h3>
+          <p class="text-[11px] text-slate-500 mt-1 max-w-sm">
+            Once a visitor sends a message through the chat widget on unihelpconsultants.com, their live chat, email, and WhatsApp number will appear here.
+          </p>
         </div>
 
-        <div id="visitor-chat-messages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5 wa-chat-bg"></div>
+        <div id="visitor-active-container" class="hidden flex-1 flex-col overflow-hidden">
+          <div class="p-3 sm:px-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="active-visitor-title" class="font-bold text-xs text-slate-900"></h3>
+                <span id="active-visitor-page" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 truncate max-w-xs"></span>
+              </div>
+              <p id="active-visitor-meta" class="text-[10.5px] text-slate-500 mt-0.5"></p>
+            </div>
+            <button id="visitor-toggle-ai-btn" onclick="toggleVisitorAI()" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[10.5px] font-semibold transition">
+              ⏸ Pause AI
+            </button>
+          </div>
 
-        <div class="p-2.5 sm:px-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
-          <input
-            id="visitor-test-input"
-            type="text"
-            onkeydown="if(event.key==='Enter') sendVisitorMessage()"
-            placeholder="Test typing as website visitor on unihelpconsultants.com..."
-            class="flex-1 px-3 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-700"
-          />
-          <button onclick="sendVisitorMessage()" class="px-3.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-semibold transition">
-            Send as Visitor ➤
-          </button>
+          <div id="visitor-chat-messages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5 wa-chat-bg min-h-[260px] max-h-[48vh]"></div>
+
+          <div class="p-2.5 sm:px-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            <input
+              id="visitor-reply-input"
+              type="text"
+              onkeydown="if(event.key==='Enter') sendHumanVisitorReply()"
+              placeholder="Send a live reply to this website visitor..."
+              class="flex-1 px-3 py-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-700"
+            />
+            <button id="visitor-send-btn" onclick="sendHumanVisitorReply()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold transition">
+              Reply ➤
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ========================================================= -->
-  <!-- TAB 3: KNOWLEDGE BASE & 50-CHAT EXCEL TRAINING            -->
+  <!-- TAB 3: KNOWLEDGE BASE & TRAINING Q&As                     -->
   <!-- ========================================================= -->
   <section id="view-kb" class="hidden max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-4 flex-1 flex flex-col gap-4">
     <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">Zara Training Memory &amp; 50-Chat Excel Import</h2>
+          <h2 class="text-sm font-bold text-slate-900">Zara Training Knowledge Base</h2>
           <p class="text-[11px] text-slate-500 mt-0.5">
-            Upload your 50 real Uni Help Consultants chat Q&amp;As (<code class="bg-slate-100 px-1 rounded">.xlsx</code> / <code class="bg-slate-100 px-1 rounded">.csv</code>) so Zara mirrors your exact counseling style.
+            Upload a real <code class="bg-slate-100 px-1 rounded">.csv</code> file (columns: Category, Question, Answer, Keywords) or add Q&amp;A examples directly. Saved items immediately train Zara on WhatsApp &amp; Website chat.
           </p>
         </div>
         <div class="flex items-center gap-2">
           <label class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold cursor-pointer transition">
-            <span>📥 Upload 50-Chat Excel (.xlsx)</span>
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleMockExcelUpload(event)" class="hidden" />
+            <span>📥 Import CSV (.csv)</span>
+            <input type="file" accept=".csv,text/csv" onchange="handleRealCsvUpload(event)" class="hidden" />
           </label>
           <button onclick="openAddTrainingModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 transition">
             + Add Q&amp;A Example
@@ -520,10 +531,10 @@
         <table class="w-full text-left border-collapse text-[11px]">
           <thead>
             <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
-              <th class="py-2 px-3">Condition / Topic</th>
-              <th class="py-2 px-3">Student Question (From Excel)</th>
+              <th class="py-2 px-3">Category</th>
+              <th class="py-2 px-3">Student Question</th>
               <th class="py-2 px-3">Approved Zara Counselor Reply</th>
-              <th class="py-2 px-3 text-right">Status</th>
+              <th class="py-2 px-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody id="kb-table-body" class="divide-y divide-slate-100"></tbody>
@@ -539,20 +550,19 @@
     <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">Automated WhatsApp Follow-Up Rules Engine</h2>
+          <h2 class="text-sm font-bold text-slate-900">Automated WhatsApp Follow-Up Rules</h2>
           <p class="text-[11px] text-slate-500 mt-0.5">
-            Define background triggers by student condition, country, and inactivity hours—Zara automatically sends personalized WhatsApp follow-ups and stops as soon as the student replies.
+            Create and save follow-up rules by student stage and target country. Rules are saved directly on your server.
           </p>
         </div>
         <button onclick="toggleNewRuleForm()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold shadow-xs transition">
-          + Create New Auto-Rule
+          + Create New Rule
         </button>
       </div>
 
-      <!-- Collapsible New Rule Builder Form -->
       <div id="new-rule-form" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3 text-[11px]">
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-slate-800">Configure New Automated Follow-Up Rule</h3>
+          <h3 class="font-bold text-slate-800">Configure New Follow-Up Rule</h3>
           <button onclick="toggleNewRuleForm()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -580,6 +590,7 @@
               <option value="UK">United Kingdom (UK)</option>
               <option value="Australia">Australia</option>
               <option value="Canada">Canada</option>
+              <option value="Europe">Europe</option>
               <option value="Other">Other Countries</option>
             </select>
           </div>
@@ -590,7 +601,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Max Sends</label>
-              <input id="rule-max-input" type="number" value="3" min="1" max="5" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white" />
+              <input id="rule-max-input" type="number" value="3" min="1" max="10" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white" />
             </div>
           </div>
         </div>
@@ -604,59 +615,105 @@
         </div>
       </div>
 
-      <!-- Active Automation Rules Grid -->
       <div id="automation-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </div>
   </section>
 
   <!-- ========================================================= -->
-  <!-- TAB 5: WHATSAPP CLOUD & EXISTING DATABASE SYNC            -->
+  <!-- TAB 5: LIVE WHATSAPP CLOUD & SERVER SYNC                  -->
   <!-- ========================================================= -->
   <section id="view-whatsapp" class="hidden max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-4 flex-1 flex flex-col gap-4">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Real WhatsApp Cloud Status Card -->
       <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-3 text-[11px]">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-bold text-slate-900">WhatsApp Business Cloud API</h3>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[10px]">Connected</span>
+          <div class="flex items-center gap-2">
+            <span id="wa-status-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">Loading...</span>
+            <button id="verify-wa-btn" onclick="verifyWhatsAppLiveConnection()" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold transition">
+              Verify Live
+            </button>
+          </div>
         </div>
-        <p class="text-slate-500">Incoming student messages and document attachments trigger Zara automatically unless paused for human takeover.</p>
-        <div class="space-y-2 pt-2">
-          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">Studio Domain</span>
-            <span class="font-semibold text-slate-800">zara.unihelpconsultants.com</span>
+        <p id="wa-verify-error" class="hidden text-[10.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2"></p>
+        <div class="space-y-2 pt-1">
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Verified Business Name</span>
+            <span id="wa-verified-name" class="font-semibold text-slate-800">—</span>
           </div>
-          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">Webhook Endpoint</span>
-            <span class="font-mono text-slate-800">/api/webhooks/whatsapp</span>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">WhatsApp Display Number</span>
+            <span id="wa-display-number" class="font-semibold text-slate-800">—</span>
           </div>
-          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">24h Outside-Window Template</span>
-            <span class="font-mono text-emerald-800">unihelp_gentle_checkin_v1</span>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Phone Number ID</span>
+            <span id="wa-phone-id" class="font-mono text-slate-800">—</span>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Quality Rating / Graph API</span>
+            <span id="wa-quality-graph" class="font-semibold text-slate-800">—</span>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Webhook Callback URL</span>
+            <span id="wa-webhook-url" class="font-mono text-slate-800 truncate">—</span>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Gemini AI Engine</span>
+            <span id="wa-gemini-status" class="font-semibold text-slate-800">—</span>
           </div>
         </div>
       </div>
 
+      <!-- Real Live Data Counts & Coordinator Alert Phone -->
       <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-3 text-[11px]">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-slate-900">Existing Student Database Sync</h3>
-          <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold text-[10px]">PostgreSQL Live</span>
+          <h3 class="text-xs font-bold text-slate-900">Live Studio Metrics &amp; Alerts</h3>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[10px]">Real-Time Store</span>
         </div>
-        <p class="text-slate-500">Automatically imports landing leads and syncs condition tags (`process_not_started`, `idle_in_chat`, `budget_issue`, `docs_sent`).</p>
-        <div class="space-y-2 pt-2">
+        <div class="space-y-2 pt-1">
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">Total Synced Records</span>
-            <span class="font-semibold text-slate-800">1,420 Students</span>
+            <span class="text-slate-500">WhatsApp Conversations</span>
+            <span id="stat-wa-count" class="font-semibold text-slate-800">0</span>
           </div>
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">Auto-Classification Worker</span>
-            <span class="font-semibold text-emerald-700">Active (Every 15 mins)</span>
+            <span class="text-slate-500">Website Visitor Chats</span>
+            <span id="stat-web-count" class="font-semibold text-slate-800">0</span>
           </div>
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
-            <span class="text-slate-500">Active Send Window</span>
-            <span class="font-semibold text-slate-800">10:00 AM – 08:00 PM PKT</span>
+            <span class="text-slate-500">Total Messages Stored</span>
+            <span id="stat-msg-count" class="font-semibold text-slate-800">0</span>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between">
+            <span class="text-slate-500">Active Knowledge Base Q&amp;As</span>
+            <span id="stat-kb-count" class="font-semibold text-slate-800">0</span>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-800">Coordinator WhatsApp Alert Number</span>
+            <label class="inline-flex items-center gap-1.5 text-[10.5px] cursor-pointer">
+              <input id="admin-alert-enabled" type="checkbox" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-800" />
+              <span>Enabled</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admin-alert-phone" type="text" placeholder="e.g., 923229524271" class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px]" />
+            <button onclick="saveAdminAlertSettings()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10.5px] font-semibold transition">
+              Save
+            </button>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Real Recent Webhook Events -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5 text-[11px]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900">Recent Meta Webhook Activity</h3>
+        <button onclick="loadWhatsAppStatus()" class="text-[10px] font-semibold text-emerald-800 hover:underline">↻ Refresh Log</button>
+      </div>
+      <div id="webhook-events-list" class="divide-y divide-slate-100"></div>
     </div>
   </section>
 
@@ -672,11 +729,11 @@
       <div class="p-4 space-y-2.5 text-[11px]">
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Student Full Name</label>
-          <input id="new-lead-name" type="text" placeholder="e.g., Usman Tariq" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
+          <input id="new-lead-name" type="text" placeholder="Student name" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">WhatsApp Number</label>
-          <input id="new-lead-phone" type="text" placeholder="e.g., +92 300 1234567" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
+          <label class="block font-semibold text-slate-700 mb-1">WhatsApp Number *</label>
+          <input id="new-lead-phone" type="text" placeholder="Country code + number (e.g. +92 300 1234567)" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Target Country</label>
@@ -685,18 +742,18 @@
             <option value="UK">United Kingdom (UK)</option>
             <option value="Australia">Australia</option>
             <option value="Canada">Canada</option>
-            <option value="Europe">Europe (Italy / Hungary)</option>
-            <option value="Other">Other Countries (USA / UAE / Malaysia)</option>
+            <option value="Europe">Europe</option>
+            <option value="Other">Other Countries</option>
           </select>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Program / Degree</label>
-          <input id="new-lead-target" type="text" placeholder="e.g., MS Mechanical Engineering" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
+          <input id="new-lead-target" type="text" placeholder="e.g., MS Data Science" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Initial Stage / Condition Filter</label>
+          <label class="block font-semibold text-slate-700 mb-1">Initial Stage</label>
           <select id="new-lead-condition" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
-            <option value="process_not_started">Process Not Started (Trigger Zara First Greeting)</option>
+            <option value="process_not_started">Process Not Started</option>
             <option value="interested">Interested</option>
             <option value="idle_in_chat">In Chat / Doing Nothing</option>
             <option value="other_countries">Looking for Other Countries</option>
@@ -716,56 +773,85 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- ADD Q&A TRAINING MODAL                                    -->
+  <!-- ========================================================= -->
+  <div id="add-kb-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-xs text-slate-900">+ Add Q&amp;A Training Example</h3>
+        <button onclick="closeAddTrainingModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-[11px]">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Category</label>
+          <select id="kb-category-input" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+            <option value="Admissions">Admissions</option>
+            <option value="Countries">Countries</option>
+            <option value="Documents">Documents</option>
+            <option value="Budget & Scholarships">Budget &amp; Scholarships</option>
+            <option value="German A1–B2">German A1–B2</option>
+            <option value="SOP & Visa">SOP &amp; Visa</option>
+            <option value="Consultations">Consultations</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Student Question *</label>
+          <input id="kb-question-input" type="text" placeholder="Enter a common student question" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Trigger Keywords (optional, comma-separated)</label>
+          <input id="kb-keywords-input" type="text" placeholder="e.g., germany, blocked account, visa" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Approved Zara Reply *</label>
+          <textarea id="kb-answer-input" rows="3" placeholder="Write the exact answer Zara should give..." class="w-full p-2.5 border border-slate-200 rounded-lg resize-none"></textarea>
+        </div>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeAddTrainingModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium">Cancel</button>
+        <button onclick="saveNewTrainingExample()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold">Save to Zara Memory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- BULK AUTO-SEND WHATSAPP MODAL                             -->
   <!-- ========================================================= -->
   <div id="batch-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-xl w-full overflow-hidden flex flex-col">
-      <!-- Header -->
       <div class="px-4 py-3 bg-emerald-900 text-white flex items-center justify-between">
         <div>
           <h3 class="font-bold text-xs sm:text-sm flex items-center gap-1.5">
             <span>⚡ Bulk Automated WhatsApp Follow-Up</span>
           </h3>
           <p class="text-[10.5px] text-emerald-100 mt-0.5">
-            Zara personalizes each message using your 50-chat Excel training &amp; student history
+            Zara generates a personalized WhatsApp follow-up for each selected active student via Gemini &amp; Meta Cloud API
           </p>
         </div>
         <button onclick="closeBatchModal()" class="text-emerald-200 hover:text-white text-sm font-bold px-2">✕</button>
       </div>
 
-      <!-- Body -->
       <div class="p-4 space-y-3 text-[11px]">
-        <!-- Target Summary -->
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-amber-950">Target Group: <span id="modal-filter-name">All Students</span></span>
-            <span id="modal-target-count" class="px-2 py-0.5 rounded-full bg-amber-600 text-white font-bold text-[10px]">8 students</span>
+            <span id="modal-target-count" class="px-2 py-0.5 rounded-full bg-amber-600 text-white font-bold text-[10px]">0 students</span>
           </div>
           <div id="modal-recipient-pills" class="mt-2 flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
         </div>
 
-        <!-- Delivery Mode & Template -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">WhatsApp Delivery Mode</label>
-            <select id="batch-delivery-mode" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800">
-              <option value="smart_24h">Smart Auto (Free-form &lt;24h + Meta Template &gt;24h)</option>
-              <option value="template_only">Meta Approved Template (unihelp_followup_v1)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Safe Dispatch Pace</label>
-            <select id="batch-delay-mode" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800">
-              <option value="fast">Instant Preview Demo (Live Stream)</option>
-              <option value="safe">Anti-Ban Safe Pace (2 sec / message)</option>
-            </select>
-          </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Dispatch Pace</label>
+          <select id="batch-delay-mode" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800">
+            <option value="safe">Safe Pace (2 sec / message)</option>
+            <option value="fast">Standard Pace (500 ms / message)</option>
+          </select>
         </div>
 
-        <!-- Pre-Filled Zara Bulk Instruction -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="font-semibold text-slate-700">Pre-Filled Zara Instruction for This Bulk Group</label>
+            <label class="font-semibold text-slate-700">Zara Instruction for This Bulk Group</label>
             <span class="text-[10px] text-emerald-700 font-medium">✦ Personalized per student</span>
           </div>
           <textarea
@@ -775,7 +861,6 @@
           ></textarea>
         </div>
 
-        <!-- Live Bulk Progress Bar (Shown while sending) -->
         <div id="batch-progress-wrapper" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-semibold">
             <span id="batch-progress-status" class="text-emerald-800">Dispatching WhatsApp messages...</span>
@@ -787,15 +872,14 @@
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-        <span class="text-[10px] text-slate-500">Paused/Human-takeover chats are respected</span>
+        <span class="text-[10px] text-slate-500">Paused / human-takeover chats are skipped</span>
         <div class="flex items-center gap-2">
           <button onclick="closeBatchModal()" id="batch-cancel-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-medium text-slate-700">
             Cancel
           </button>
           <button onclick="executeBatchFollowUp()" id="batch-dispatch-btn" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-1 transition">
-            <span>🚀 Start Bulk Auto-Send</span>
+            <span>🚀 Start Bulk Send</span>
           </button>
         </div>
       </div>
@@ -803,22 +887,22 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- APPLICATION STATE & INTERACTIVE LOGIC                     -->
+  <!-- LIVE DATA ENGINE (NO DUMMY VALUES)                        -->
   <!-- ========================================================= -->
   <script>
     const CONDITION_META = {
       process_started: {
         label: 'Process Started',
         pillClass: 'bg-emerald-100 text-emerald-800',
-        defaultInstruction: 'Student admission process is active. Confirm received profile details and guide them on the next university application or SOP/LOR milestone.'
+        defaultInstruction: 'Student admission process is active. Confirm received details and guide them on the next university application or SOP/LOR milestone.'
       },
       process_not_started: {
         label: 'Process Not Started',
         pillClass: 'bg-slate-200 text-slate-800',
-        defaultInstruction: 'Lead has not started their process yet. Send a warm Uni Help Consultants welcome and ask their preferred country, degree level, and latest qualification.'
+        defaultInstruction: 'Send a warm Uni Help Consultants welcome and ask their preferred country, degree level, and latest qualification.'
       },
       idle_in_chat: {
-        label: 'In Chat / Doing Nothing',
+        label: 'Idle Chat',
         pillClass: 'bg-rose-100 text-rose-800',
         defaultInstruction: 'Student started chatting earlier but stopped replying. Send a gentle, low-pressure check-in asking if they still plan for the upcoming intake.'
       },
@@ -833,12 +917,12 @@
         defaultInstruction: 'Student is exploring alternative study destinations (UAE, Malaysia, USA, Turkey, Europe). Ask their budget range and degree to suggest best-fit countries.'
       },
       docs_sent: {
-        label: 'Sent Documents',
+        label: 'Docs Sent',
         pillClass: 'bg-blue-100 text-blue-800',
         defaultInstruction: 'Acknowledge the documents already received and politely request any missing items (passport, MOI/IELTS, or updated CV) to proceed.'
       },
       pending_docs: {
-        label: 'Pending Documents',
+        label: 'Pending Docs',
         pillClass: 'bg-purple-100 text-purple-800',
         defaultInstruction: 'Remind the student to send their academic transcripts and passport copy so we can finalize their eligibility check.'
       },
@@ -848,7 +932,7 @@
         defaultInstruction: 'Student has budget constraints. Reassure them with zero/low-tuition public university options or scholarships and ask their comfortable annual budget.'
       },
       german_track: {
-        label: 'German A1–B2 Track',
+        label: 'German A1–B2',
         pillClass: 'bg-teal-100 text-teal-800',
         defaultInstruction: 'Explain Uni Help Consultants German language classes (A1 to B2) alongside German university admission support and ask their current German level.'
       }
@@ -863,270 +947,297 @@
       german: 'Introduce our live German A1–B2 language classes and ask whether they are applying for English-taught or German-taught programs.'
     };
 
-    let leads = [
-      {
-        id: 'L1',
-        name: 'Ali Raza',
-        phone: '+92 300 4819201',
-        country: 'Germany',
-        target: 'Germany (MS Data Science)',
-        qualification: 'BSCS · 3.10 CGPA',
-        docsSummary: 'Transcript Sent',
-        processStarted: true,
-        condition: 'budget_issue',
-        aiAuto: true,
-        lastTime: '07:42 PM',
-        instruction: CONDITION_META.budget_issue.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'Assalam-o-Alaikum, I want to apply for MS Data Science in Germany but my budget is tight.', time: '07:38 PM' },
-          { sender: 'zara', text: 'Wa-Alaikum-Assalam Ali! Good news—most German public universities charge zero tuition fees. Roughly what annual budget range are you comfortable with for living expenses?', time: '07:39 PM', status: 'Seen' }
-        ]
-      },
-      {
-        id: 'L2',
-        name: 'Ayesha Siddiqui',
-        phone: '+92 321 9044112',
-        country: 'UK',
-        target: 'UK (MSc Business Analytics)',
-        qualification: 'BBA · 3.45 CGPA',
-        docsSummary: 'Transcript + Passport Sent',
-        processStarted: true,
-        condition: 'docs_sent',
-        aiAuto: true,
-        lastTime: '07:15 PM',
-        instruction: CONDITION_META.docs_sent.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'I have sent my BBA transcripts and passport scan.', time: '07:12 PM' },
-          { sender: 'zara', text: 'Thank you Ayesha! We have received your transcripts and passport. Do you also have an IELTS/PTE score or an MOI letter from your university?', time: '07:15 PM', status: 'Delivered' }
-        ]
-      },
-      {
-        id: 'L3',
-        name: 'Bilal Ahmed',
-        phone: '+92 333 7182904',
-        country: 'Germany',
-        target: 'Germany (BSc Mechanical + A1)',
-        qualification: 'FSc Pre-Eng · 81%',
-        docsSummary: 'Pending',
-        processStarted: false,
-        condition: 'idle_in_chat',
-        aiAuto: true,
-        lastTime: 'Yesterday',
-        instruction: CONDITION_META.idle_in_chat.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'Hi, how can I study in Germany after FSc?', time: 'Yesterday' },
-          { sender: 'zara', text: 'Hi Bilal! After FSc you can apply via Studienkolleg or complete 1 year of bachelor locally. Would you like details on our German A1 classes too?', time: 'Yesterday', status: 'Seen' }
-        ]
-      },
-      {
-        id: 'L4',
-        name: 'Hira Fatima',
-        phone: '+92 304 6621908',
-        country: 'Australia',
-        target: 'Australia (Master of IT)',
-        qualification: 'BSSE · 3.30 CGPA',
-        docsSummary: 'Pending Transcripts',
-        processStarted: false,
-        condition: 'pending_docs',
-        aiAuto: true,
-        lastTime: 'Yesterday',
-        instruction: CONDITION_META.pending_docs.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'I want to apply for Australia next intake.', time: 'Yesterday' },
-          { sender: 'zara', text: 'Welcome Hira! Please share your BSSE transcripts and passport copy so we can check scholarship-eligible Australian universities for you.', time: 'Yesterday', status: 'Seen' }
-        ]
-      },
-      {
-        id: 'L5',
-        name: 'Hamza Tariq',
-        phone: '+92 312 8839201',
-        country: 'Germany',
-        target: 'Germany (German Language A1–B2)',
-        qualification: 'BS Nursing',
-        docsSummary: 'None Yet',
-        processStarted: true,
-        condition: 'german_track',
-        aiAuto: true,
-        lastTime: '06:10 PM',
-        instruction: CONDITION_META.german_track.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'Do you offer online German A1 and A2 classes?', time: '06:08 PM' },
-          { sender: 'zara', text: 'Yes Hamza! We run live instructor-led German classes from A1 all the way to B2. Are you starting from beginner A1?', time: '06:10 PM', status: 'Seen' }
-        ]
-      },
-      {
-        id: 'L6',
-        name: 'Zainab Malik',
-        phone: '+92 345 1192044',
-        country: 'Canada',
-        target: 'Canada (PG Diploma Health)',
-        qualification: 'BSc · 74%',
-        docsSummary: 'None Yet',
-        processStarted: false,
-        condition: 'process_not_started',
-        aiAuto: true,
-        lastTime: '2d ago',
-        instruction: CONDITION_META.process_not_started.defaultInstruction,
-        messages: []
-      },
-      {
-        id: 'L7',
-        name: 'Omer Farooq',
-        phone: '+92 301 5590123',
-        country: 'Other',
-        target: 'UAE / Malaysia (MBA)',
-        qualification: 'B.Com · 2.95 CGPA',
-        docsSummary: 'CV Sent',
-        processStarted: false,
-        condition: 'other_countries',
-        aiAuto: true,
-        lastTime: '05:22 PM',
-        instruction: CONDITION_META.other_countries.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'I want an easy visa country like UAE or Malaysia for MBA.', time: '05:20 PM' },
-          { sender: 'zara', text: 'We have great MBA options in both Dubai (UAE) and Kuala Lumpur (Malaysia) with fast visa processing! What is your preferred tuition budget?', time: '05:22 PM', status: 'Delivered' }
-        ]
-      },
-      {
-        id: 'L8',
-        name: 'Sana Javed',
-        phone: '+92 322 4401928',
-        country: 'UK',
-        target: 'UK (MSc Public Health)',
-        qualification: 'DPT · 3.60 CGPA',
-        docsSummary: 'Ready to Submit',
-        processStarted: false,
-        condition: 'interested',
-        aiAuto: true,
-        lastTime: '04:50 PM',
-        instruction: CONDITION_META.interested.defaultInstruction,
-        messages: [
-          { sender: 'student', text: 'Yes I want to start my UK application this week!', time: '04:48 PM' },
-          { sender: 'zara', text: 'Wonderful Sana! Send over your DPT transcripts and passport copy here and our UK counselor will prepare your offer applications today.', time: '04:50 PM', status: 'Seen' }
-        ]
-      }
-    ];
-
-    let trainingExamples = [
-      {
-        category: 'Budget Issues',
-        question: 'My budget is low, can I still study in Europe or Germany?',
-        answer: 'Yes! Public universities in Germany and select European countries have zero or very low tuition fees. Share your CGPA and comfortable budget range so we can shortlist the best options.',
-        active: true
-      },
-      {
-        category: 'Documents Checklist',
-        question: 'Which documents are needed to start my admission assessment?',
-        answer: 'To start your free assessment at Uni Help Consultants, please share your academic transcripts/degrees, passport copy, and any English/German language certificate.',
-        active: true
-      },
-      {
-        category: 'German A1–B2 Track',
-        question: 'How long does it take to complete German A1 to B2?',
-        answer: 'Each level (A1, A2, B1, B2) typically takes 6–8 weeks in our live classes. We can enroll you in the upcoming batch alongside your university planning.',
-        active: true
-      },
-      {
-        category: 'SOP & Application Help',
-        question: 'Do you help write the Statement of Purpose (SOP) and motivation letter?',
-        answer: 'Yes, our admissions team drafts and refines tailored SOPs, motivation letters, and LORs aligned with each university’s course requirements.',
-        active: true
-      }
-    ];
-
-    let automationRules = [
-      {
-        title: 'New Database Lead Auto-Welcome',
-        condition: 'Process Not Started · Wait 1h · Max 2 sends',
-        description: 'Automatically greets newly imported leads from Zara landing page or Excel database and asks target country & qualification.',
-        enabled: true
-      },
-      {
-        title: 'Silent / Idle Chat Re-Engagement',
-        condition: 'In Chat / Doing Nothing · Wait 24h · Max 3 sends',
-        description: 'Follows up gently with students who stopped replying in chat, offering intake deadline reminders and quick profile review.',
-        enabled: true
-      },
-      {
-        title: 'Budget Issue Scholarship Nudge',
-        condition: 'Budget Issues · Wait 12h · Max 2 sends',
-        description: 'Sends zero-tuition Germany/Europe public university options and scholarship guidance to budget-sensitive students.',
-        enabled: true
-      },
-      {
-        title: 'Missing Documents Reminder',
-        condition: 'Pending Documents · Wait 24h · Max 3 sends',
-        description: 'Nudges interested leads to upload transcripts and passport scan on WhatsApp so their university shortlist can be locked.',
-        enabled: true
-      }
-    ];
+    // Real server-backed state (always starts empty — populated only from live APIs)
+    let allConversations = [];
+    let kbConfig = null;
+    let automationRules = [];
+    let waStatus = null;
 
     let activeFilter = 'all';
     let activeCountryFilter = 'all';
     let sortOrder = 'recent';
-    let selectedLeadId = 'L1';
-    let checkedLeadIds = new Set();
+    let selectedLeadPhone = null;
+    let selectedVisitorId = null;
+    let checkedPhones = new Set();
     let soundEnabled = true;
     let instructionsCollapsed = false;
-    let selectedVisitorId = 'V1';
+    let pendingWaAttachment = null;
+    let knownMessageCount = null;
+    let eventSource = null;
 
-    let websiteVisitors = [
-      {
-        id: 'V1',
-        label: 'Visitor #4092 · Lahore, PK',
-        page: '/study-in-germany',
-        whatsapp: '+92 301 7741290',
-        country: 'Germany',
-        lastTime: 'Just now',
-        messages: [
-          { sender: 'visitor', text: 'Hi, I am browsing your Germany page. Do I need IELTS for German public universities?', time: '07:50 PM' },
-          { sender: 'zara', text: 'Welcome to Uni Help Consultants! Many English-taught programs in Germany accept an MOI (Medium of Instruction) certificate instead of IELTS. May I have your name and WhatsApp number so I can send the university list?', time: '07:50 PM' },
-          { sender: 'visitor', text: 'I am Daniyal, WhatsApp is +92 301 7741290', time: '07:51 PM' },
-          { sender: 'zara', text: 'Thank you Daniyal! I have saved your WhatsApp (+92 301 7741290) and can continue our discussion there anytime. Which degree and CGPA do you have?', time: '07:51 PM' }
-        ]
-      },
-      {
-        id: 'V2',
-        label: 'Visitor #4093 · Islamabad, PK',
-        page: '/uk-admissions',
-        whatsapp: '+92 332 8810921',
-        country: 'UK',
-        lastTime: '4m ago',
-        messages: [
-          { sender: 'visitor', text: 'Can I apply for UK January intake without IELTS?', time: '07:46 PM' },
-          { sender: 'zara', text: 'Yes! Several UK universities waive IELTS based on your Intermediate English marks or university MOI letter. Which course are you looking at?', time: '07:47 PM' }
-        ]
-      },
-      {
-        id: 'V3',
-        label: 'Visitor #4094 · Karachi, PK',
-        page: '/german-language-a1-b2',
-        whatsapp: 'Not captured yet',
-        country: 'Germany',
-        lastTime: '9m ago',
-        messages: [
-          { sender: 'visitor', text: 'What is the schedule for evening German A1 classes?', time: '07:41 PM' },
-          { sender: 'zara', text: 'We offer live online evening batches from A1 to B2. Share your WhatsApp number so I can send you the class timetable and fee structure!', time: '07:42 PM' }
-        ]
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeMediaUrl(raw) {
+      if (typeof raw !== 'string') return null;
+      return raw.startsWith('/api/whatsapp/media/') ? raw : null;
+    }
+
+    function formatDisplayPhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      return digits ? `+${digits}` : String(raw || '');
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      const diffMs = Date.now() - d.getTime();
+      if (diffMs < 60_000) return 'Just now';
+      if (diffMs < 3_600_000) return `${Math.floor(diffMs / 60_000)}m ago`;
+      const today = new Date();
+      if (d.toDateString() === today.toDateString()) {
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       }
-    ];
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
 
-    // Toast Helper
+    function initialsFor(name) {
+      const clean = String(name || '?').replace(/[^a-zA-Z0-9\s]/g, '').trim();
+      if (!clean) return '?';
+      return clean.split(/\s+/).map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function inferCountry(conv) {
+      if (conv.country) return conv.country;
+      const haystack = [
+        conv.program || '',
+        conv.leadProfile?.subject || '',
+        ...(conv.messages || []).map((m) => m.text || '')
+      ].join(' ').toLowerCase();
+      if (/\bgerman|deutsch|studienkolleg|blocked account\b/.test(haystack)) return 'Germany';
+      if (/\buk\b|united kingdom|london|britain/.test(haystack)) return 'UK';
+      if (/\baustralia|melbourne|sydney\b/.test(haystack)) return 'Australia';
+      if (/\bcanada|toronto|vancouver\b/.test(haystack)) return 'Canada';
+      if (/\bitaly|hungary|finland|sweden|europe|austria|france\b/.test(haystack)) return 'Europe';
+      if (/\buae|dubai|malaysia|usa|america|turkey|cyprus\b/.test(haystack)) return 'Other';
+      return '';
+    }
+
+    function inferCondition(conv) {
+      if (conv.condition && CONDITION_META[conv.condition]) return conv.condition;
+      const msgs = conv.messages || [];
+      if (msgs.length === 0) return 'process_not_started';
+      const hasDoc = msgs.some((m) => m.role === 'user' && (m.mediaUrl || m.attachmentName));
+      if (hasDoc) return 'docs_sent';
+      const allText = msgs.map((m) => m.text || '').join(' ').toLowerCase();
+      if (/\ba1\b|\ba2\b|\bb1\b|\bb2\b|german language|german class/.test(allText)) return 'german_track';
+      if (/\bbudget|cheap|afford|low fee|scholarship|kitna kharcha\b/.test(allText)) return 'budget_issue';
+      if (conv.leadProfile?.qualificationComplete) return 'process_started';
+      return 'interested';
+    }
+
+    function isProcessStarted(conv) {
+      const cond = inferCondition(conv);
+      return cond === 'process_started' || cond === 'docs_sent' || Boolean(conv.leadProfile?.qualificationComplete);
+    }
+
+    function getWhatsAppLeads() {
+      return allConversations.filter((c) => c.channel !== 'website');
+    }
+
+    function getWebsiteVisitors() {
+      return allConversations.filter((c) => c.channel === 'website');
+    }
+
+    function playNotificationChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(784, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (_) {}
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const el = document.createElement('div');
-      const bg = type === 'info' ? 'bg-slate-800' : 'bg-emerald-900';
+      const bg = type === 'error' ? 'bg-rose-800' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-900';
       el.className = `${bg} text-white px-3 py-1.5 rounded-lg shadow-lg text-[10.5px] font-medium flex items-center gap-2 transition-all`;
-      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>${message}</span>`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>${escapeHtml(message)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 250);
-      }, 2800);
+      }, 3000);
     }
 
-    // Top Navigation Tab Switcher (Syncs Desktop Top Tabs + Icon-Only Mobile Bottom Bar)
+    // =========================================================
+    // REAL BACKEND DATA LOADING & SSE STREAM
+    // =========================================================
+    function applyConversationSnapshot(conversations) {
+      const list = Array.isArray(conversations) ? conversations : [];
+      const totalMsgs = list.reduce((sum, c) => sum + ((c.messages && c.messages.length) || 0), 0);
+      if (knownMessageCount !== null && totalMsgs > knownMessageCount) {
+        playNotificationChime();
+      }
+      knownMessageCount = totalMsgs;
+      allConversations = list;
+
+      const waLeads = getWhatsAppLeads();
+      const webLeads = getWebsiteVisitors();
+
+      if (selectedLeadPhone && !waLeads.some((c) => c.phone === selectedLeadPhone)) {
+        selectedLeadPhone = null;
+      }
+      if (!selectedLeadPhone && waLeads.length > 0 && window.innerWidth >= 1024) {
+        selectedLeadPhone = waLeads[0].phone;
+      }
+
+      if (selectedVisitorId && !webLeads.some((c) => c.phone === selectedVisitorId)) {
+        selectedVisitorId = null;
+      }
+      if (!selectedVisitorId && webLeads.length > 0) {
+        selectedVisitorId = webLeads[0].phone;
+      }
+
+      updateFilterCounts();
+      renderLeadList();
+      renderActiveConversation();
+      renderVisitorList();
+      renderActiveVisitorChat();
+      renderLiveMetrics();
+    }
+
+    async function refreshLiveStore(showFeedback = false) {
+      try {
+        const res = await fetch('/api/whatsapp/conversations');
+        if (!res.ok) throw new Error('Failed to load conversations');
+        const data = await res.json();
+        applyConversationSnapshot(data.conversations || []);
+        if (showFeedback) showToast('Synced live conversations from server', 'info');
+      } catch (err) {
+        if (showFeedback) showToast(err.message || 'Could not reach server', 'error');
+      }
+    }
+
+    function connectRealtimeStream() {
+      if (eventSource) {
+        try { eventSource.close(); } catch (_) {}
+      }
+      try {
+        eventSource = new EventSource('/api/whatsapp/events');
+        eventSource.addEventListener('snapshot', (evt) => {
+          try {
+            const payload = JSON.parse(evt.data);
+            if (payload && Array.isArray(payload.conversations)) {
+              applyConversationSnapshot(payload.conversations);
+            }
+          } catch (_) {}
+        });
+        eventSource.onerror = () => {
+          setTimeout(() => {
+            if (eventSource && eventSource.readyState === EventSource.CLOSED) {
+              connectRealtimeStream();
+            }
+          }, 5000);
+        };
+      } catch (_) {}
+    }
+
+    async function loadKbConfig() {
+      try {
+        const res = await fetch('/api/config');
+        if (!res.ok) return;
+        kbConfig = await res.json();
+        if (kbConfig.businessName) {
+          document.getElementById('header-brand-name').textContent = kbConfig.businessName;
+        }
+        if (kbConfig.agentName) {
+          document.getElementById('header-agent-name').textContent = kbConfig.agentName;
+        }
+        renderKBTable();
+        renderLiveMetrics();
+      } catch (_) {}
+    }
+
+    async function loadAutomationRules() {
+      try {
+        const res = await fetch('/api/automation-rules');
+        if (!res.ok) return;
+        const data = await res.json();
+        automationRules = Array.isArray(data.rules) ? data.rules : [];
+        renderAutomationCards();
+      } catch (_) {}
+    }
+
+    async function loadWhatsAppStatus() {
+      try {
+        const res = await fetch('/api/whatsapp/status');
+        if (!res.ok) return;
+        waStatus = await res.json();
+        renderWhatsAppStatus();
+      } catch (_) {}
+    }
+
+    async function verifyWhatsAppLiveConnection() {
+      const btn = document.getElementById('verify-wa-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+      }
+      try {
+        const res = await fetch('/api/whatsapp/verify-connection', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+          waStatus = data;
+          renderWhatsAppStatus();
+          if (data.lastVerification?.connected) {
+            showToast(`Verified: ${data.lastVerification.verifiedName || 'WhatsApp Connected'}`);
+          } else {
+            showToast(data.lastVerification?.error || 'Verification failed', 'error');
+          }
+        }
+      } catch (err) {
+        showToast(err.message || 'Verification request failed', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Verify Live';
+        }
+      }
+    }
+
+    async function saveAdminAlertSettings() {
+      const enabled = Boolean(document.getElementById('admin-alert-enabled')?.checked);
+      const phone = (document.getElementById('admin-alert-phone')?.value || '').trim();
+      try {
+        const res = await fetch('/api/whatsapp/admin-notification', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled, phone })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save alert settings');
+        waStatus = data;
+        renderWhatsAppStatus();
+        showToast('Coordinator WhatsApp alert settings saved');
+      } catch (err) {
+        showToast(err.message || 'Could not save settings', 'error');
+      }
+    }
+
+    // =========================================================
+    // NAVIGATION & MOBILE DRILL-DOWN
+    // =========================================================
     function switchMainTab(tabName) {
       ['inbox', 'visitors', 'kb', 'automation', 'whatsapp'].forEach((t) => {
         const view = document.getElementById(`view-${t}`);
@@ -1135,37 +1246,32 @@
 
       document.querySelectorAll('.main-tab-btn').forEach((btn) => {
         const isActive = btn.dataset.tab === tabName;
-        if (isActive) {
-          btn.className = 'main-tab-btn px-2.5 py-1.5 rounded-lg text-emerald-800 font-semibold border-b-2 border-emerald-800 rounded-b-none transition';
-        } else {
-          btn.className = 'main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition';
-        }
+        btn.className = isActive
+          ? 'main-tab-btn px-2.5 py-1.5 rounded-lg text-emerald-800 font-semibold border-b-2 border-emerald-800 rounded-b-none transition'
+          : 'main-tab-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition';
       });
 
       document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
         const isActive = btn.dataset.tab === tabName;
-        if (isActive) {
-          btn.className = 'mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-emerald-800 bg-emerald-50 flex-1 transition';
-        } else {
-          btn.className = 'mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition';
-        }
+        btn.className = isActive
+          ? 'mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-emerald-800 bg-emerald-50 flex-1 transition'
+          : 'mobile-nav-btn flex items-center justify-center py-1.5 px-3 rounded-lg text-slate-500 flex-1 transition';
       });
 
       if (tabName === 'inbox' && window.innerWidth < 1024) {
         closeMobileChat();
       }
+      if (tabName === 'whatsapp') {
+        loadWhatsAppStatus();
+      }
     }
 
-    // Mobile Drill-Down Chat View Controls
     function openMobileChat() {
       if (window.innerWidth >= 1024) return;
-      const listPane = document.getElementById('mobile-list-pane');
+      document.getElementById('mobile-list-pane')?.classList.add('hidden');
+      document.getElementById('inbox-filter-bar')?.classList.add('hidden');
+      document.getElementById('floating-fab-container')?.classList.add('hidden');
       const chatPane = document.getElementById('mobile-chat-pane');
-      const filterBar = document.getElementById('inbox-filter-bar');
-      const fabContainer = document.getElementById('floating-fab-container');
-      if (listPane) listPane.classList.add('hidden');
-      if (filterBar) filterBar.classList.add('hidden');
-      if (fabContainer) fabContainer.classList.add('hidden');
       if (chatPane) {
         chatPane.classList.remove('hidden');
         chatPane.classList.add('flex');
@@ -1173,52 +1279,58 @@
     }
 
     function closeMobileChat() {
-      const listPane = document.getElementById('mobile-list-pane');
+      document.getElementById('mobile-list-pane')?.classList.remove('hidden');
+      document.getElementById('inbox-filter-bar')?.classList.remove('hidden');
+      document.getElementById('floating-fab-container')?.classList.remove('hidden');
       const chatPane = document.getElementById('mobile-chat-pane');
-      const filterBar = document.getElementById('inbox-filter-bar');
-      const fabContainer = document.getElementById('floating-fab-container');
-      if (listPane) listPane.classList.remove('hidden');
-      if (filterBar) filterBar.classList.remove('hidden');
-      if (fabContainer) fabContainer.classList.remove('hidden');
       if (chatPane && window.innerWidth < 1024) {
         chatPane.classList.add('hidden');
         chatPane.classList.remove('flex');
       }
     }
 
-    // Filter & Sort Logic
+    // =========================================================
+    // FILTERING & RENDERING: LIVE WHATSAPP INBOX
+    // =========================================================
     function getFilteredLeads() {
+      const leads = getWhatsAppLeads();
       const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
-      let list = leads.filter((lead) => {
+      let list = leads.filter((conv) => {
+        const cond = inferCondition(conv);
+        const country = inferCountry(conv);
+        const started = isProcessStarted(conv);
+
         const matchesCondition =
           activeFilter === 'all' ||
-          (activeFilter === 'process_started' && (lead.processStarted || lead.condition === 'process_started' || lead.condition === 'docs_sent')) ||
-          (activeFilter === 'process_not_started' && (!lead.processStarted && lead.condition === 'process_not_started')) ||
-          lead.condition === activeFilter;
+          (activeFilter === 'process_started' && started) ||
+          (activeFilter === 'process_not_started' && !started && cond === 'process_not_started') ||
+          cond === activeFilter;
 
-        const matchesCountry = activeCountryFilter === 'all' || lead.country === activeCountryFilter;
+        const matchesCountry = activeCountryFilter === 'all' || country === activeCountryFilter;
 
         const matchesSearch =
           !query ||
-          lead.name.toLowerCase().includes(query) ||
-          lead.phone.toLowerCase().includes(query) ||
-          lead.country.toLowerCase().includes(query) ||
-          lead.target.toLowerCase().includes(query) ||
-          lead.messages.some((m) => m.text.toLowerCase().includes(query));
+          (conv.contactName || '').toLowerCase().includes(query) ||
+          (conv.phone || '').toLowerCase().includes(query) ||
+          country.toLowerCase().includes(query) ||
+          (conv.program || '').toLowerCase().includes(query) ||
+          (conv.messages || []).some((m) => (m.text || '').toLowerCase().includes(query));
 
         return matchesCondition && matchesCountry && matchesSearch;
       });
 
       if (sortOrder === 'process_started') {
-        list.sort((a, b) => Number(b.processStarted) - Number(a.processStarted));
+        list.sort((a, b) => Number(isProcessStarted(b)) - Number(isProcessStarted(a)));
       } else if (sortOrder === 'process_not_started') {
-        list.sort((a, b) => Number(a.processStarted) - Number(b.processStarted));
+        list.sort((a, b) => Number(isProcessStarted(a)) - Number(isProcessStarted(b)));
       } else if (sortOrder === 'idle_first') {
-        list.sort((a, b) => (b.condition === 'idle_in_chat') - (a.condition === 'idle_in_chat'));
+        list.sort((a, b) => Number(inferCondition(b) === 'idle_in_chat') - Number(inferCondition(a) === 'idle_in_chat'));
       } else if (sortOrder === 'interested_first') {
-        list.sort((a, b) => (b.condition === 'interested') - (a.condition === 'interested'));
+        list.sort((a, b) => Number(inferCondition(b) === 'interested') - Number(inferCondition(a) === 'interested'));
       } else if (sortOrder === 'country_az') {
-        list.sort((a, b) => a.country.localeCompare(b.country));
+        list.sort((a, b) => (inferCountry(a) || 'ZZZ').localeCompare(inferCountry(b) || 'ZZZ'));
+      } else {
+        list.sort((a, b) => (b.lastActiveAt || '').localeCompare(a.lastActiveAt || ''));
       }
 
       return list;
@@ -1228,11 +1340,9 @@
       activeFilter = filterKey;
       document.querySelectorAll('.filter-chip').forEach((btn) => {
         const isCurrent = btn.dataset.filter === filterKey;
-        if (isCurrent) {
-          btn.classList.add('ring-2', 'ring-emerald-700', 'font-bold');
-        } else {
-          btn.classList.remove('ring-2', 'ring-emerald-700', 'font-bold');
-        }
+        btn.classList.toggle('ring-2', isCurrent);
+        btn.classList.toggle('ring-emerald-700', isCurrent);
+        btn.classList.toggle('font-bold', isCurrent);
       });
       updateFilterCounts();
       renderLeadList();
@@ -1260,17 +1370,18 @@
     }
 
     function updateFilterCounts() {
+      const leads = getWhatsAppLeads();
       const counts = {
         all: leads.length,
-        process_started: leads.filter((l) => l.processStarted || l.condition === 'process_started' || l.condition === 'docs_sent').length,
-        process_not_started: leads.filter((l) => !l.processStarted && l.condition === 'process_not_started').length,
-        idle_in_chat: leads.filter((l) => l.condition === 'idle_in_chat').length,
-        interested: leads.filter((l) => l.condition === 'interested').length,
-        other_countries: leads.filter((l) => l.condition === 'other_countries').length,
-        docs_sent: leads.filter((l) => l.condition === 'docs_sent').length,
-        pending_docs: leads.filter((l) => l.condition === 'pending_docs').length,
-        budget_issue: leads.filter((l) => l.condition === 'budget_issue').length,
-        german_track: leads.filter((l) => l.condition === 'german_track').length
+        process_started: leads.filter((c) => isProcessStarted(c)).length,
+        process_not_started: leads.filter((c) => !isProcessStarted(c) && inferCondition(c) === 'process_not_started').length,
+        idle_in_chat: leads.filter((c) => inferCondition(c) === 'idle_in_chat').length,
+        interested: leads.filter((c) => inferCondition(c) === 'interested').length,
+        other_countries: leads.filter((c) => inferCondition(c) === 'other_countries').length,
+        docs_sent: leads.filter((c) => inferCondition(c) === 'docs_sent').length,
+        pending_docs: leads.filter((c) => inferCondition(c) === 'pending_docs').length,
+        budget_issue: leads.filter((c) => inferCondition(c) === 'budget_issue').length,
+        german_track: leads.filter((c) => inferCondition(c) === 'german_track').length
       };
 
       const labels = {
@@ -1293,7 +1404,7 @@
 
       document.getElementById('nav-inbox-count').textContent = leads.length;
       const filtered = getFilteredLeads();
-      const targetCount = checkedLeadIds.size > 0 ? checkedLeadIds.size : filtered.length;
+      const targetCount = checkedPhones.size > 0 ? checkedPhones.size : filtered.length;
       document.getElementById('batch-count-badge').textContent = targetCount;
       const fabBatchBadge = document.getElementById('fab-batch-count');
       if (fabBatchBadge) fabBatchBadge.textContent = targetCount;
@@ -1302,132 +1413,69 @@
 
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
-        if (activeFilter !== 'all' || activeCountryFilter !== 'all') {
-          resetBtn.classList.remove('hidden');
-        } else {
-          resetBtn.classList.add('hidden');
-        }
+        resetBtn.classList.toggle('hidden', activeFilter === 'all' && activeCountryFilter === 'all');
       }
     }
 
-    let fabMenuOpen = false;
-    function toggleFabMenu() {
-      fabMenuOpen = !fabMenuOpen;
-      const menu = document.getElementById('fab-menu');
-      const icon = document.getElementById('fab-icon-plus');
-      if (!menu) return;
-      if (fabMenuOpen) {
-        menu.classList.remove('hidden');
-        menu.classList.add('flex');
-        if (icon) icon.style.transform = 'rotate(45deg)';
-      } else {
-        menu.classList.add('hidden');
-        menu.classList.remove('flex');
-        if (icon) icon.style.transform = 'rotate(0deg)';
-      }
-    }
-
-    function toggleStudentAI() {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      lead.aiAuto = !lead.aiAuto;
-      renderLeadList();
-      renderActiveConversation();
-      showToast(lead.aiAuto ? `Zara AI resumed for ${lead.name}` : `Zara AI paused — human counselor takeover active`, 'info');
-    }
-
-    // Automation Rules Builder Helpers
-    function toggleNewRuleForm() {
-      const form = document.getElementById('new-rule-form');
-      form.classList.toggle('hidden');
-    }
-
-    function saveNewAutomationRule() {
-      const title = document.getElementById('rule-title-input').value.trim() || 'Custom Follow-Up Rule';
-      const condKey = document.getElementById('rule-condition-select').value;
-      const country = document.getElementById('rule-country-select').value;
-      const waitHours = document.getElementById('rule-wait-input').value || '24';
-      const maxSends = document.getElementById('rule-max-input').value || '3';
-      const promptText =
-        document.getElementById('rule-prompt-input').value.trim() ||
-        CONDITION_META[condKey]?.defaultInstruction ||
-        'Send a personalized Uni Help Consultants follow-up on WhatsApp.';
-
-      const condLabel = CONDITION_META[condKey]?.label || condKey;
-      automationRules.unshift({
-        title,
-        condition: `${condLabel} (${country}) · Wait ${waitHours}h · Max ${maxSends} sends`,
-        description: promptText,
-        enabled: true
-      });
-
-      document.getElementById('rule-title-input').value = '';
-      document.getElementById('rule-prompt-input').value = '';
-      toggleNewRuleForm();
-      renderAutomationCards();
-      showToast(`Activated automated rule "${title}"`);
-    }
-
-    // Render Left Queue
     function renderLeadList() {
       const container = document.getElementById('lead-list');
       const filtered = getFilteredLeads();
       document.getElementById('visible-thread-count').textContent = filtered.length;
-      document.getElementById('batch-count-badge').textContent = checkedLeadIds.size > 0 ? checkedLeadIds.size : filtered.length;
+      document.getElementById('batch-count-badge').textContent = checkedPhones.size > 0 ? checkedPhones.size : filtered.length;
       updateBulkSelectionBar();
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No student threads match this filter &amp; country combination.</div>`;
+        const hasAny = getWhatsAppLeads().length > 0;
+        container.innerHTML = `<div class="p-6 text-center text-[11px] text-slate-400">${
+          hasAny
+            ? 'No conversations match the current filter.'
+            : 'No WhatsApp conversations yet. Incoming messages to your connected WhatsApp number will appear here automatically.'
+        }</div>`;
         return;
       }
 
       container.innerHTML = filtered
-        .map((lead) => {
-          const isSelected = lead.id === selectedLeadId;
-          const isChecked = checkedLeadIds.has(lead.id);
-          const meta = CONDITION_META[lead.condition] || CONDITION_META.process_not_started;
-          const isStarted = lead.processStarted || lead.condition === 'process_started' || lead.condition === 'docs_sent';
-          const lastMsg = lead.messages.length > 0 ? lead.messages[lead.messages.length - 1].text : 'Process not started yet — ready for Zara auto-intro';
+        .map((conv) => {
+          const isSelected = conv.phone === selectedLeadPhone;
+          const isChecked = checkedPhones.has(conv.phone);
+          const cond = inferCondition(conv);
+          const meta = CONDITION_META[cond] || CONDITION_META.process_not_started;
+          const country = inferCountry(conv);
+          const msgs = conv.messages || [];
+          const lastObj = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+          const lastText = lastObj
+            ? lastObj.text || (lastObj.attachmentName ? `[File: ${lastObj.attachmentName}]` : '[Media]')
+            : 'No messages yet';
 
           return `
-            <div onclick="selectLead('${lead.id}')" class="p-2.5 cursor-pointer transition flex items-start gap-2 ${
+            <div onclick="selectLead('${escapeHtml(conv.phone)}')" class="p-2.5 cursor-pointer transition flex items-start gap-2 ${
               isSelected ? 'bg-emerald-50/70 border-l-4 border-emerald-800' : 'hover:bg-slate-50'
             }">
               <input
                 type="checkbox"
                 ${isChecked ? 'checked' : ''}
-                onclick="event.stopPropagation(); toggleLeadCheckbox('${lead.id}', this.checked)"
-                title="Select ${lead.name} for bulk WhatsApp message"
+                onclick="event.stopPropagation(); toggleLeadCheckbox('${escapeHtml(conv.phone)}', this.checked)"
                 class="w-3.5 h-3.5 mt-1.5 rounded border-slate-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer shrink-0"
               />
               <div class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                ${lead.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
+                ${escapeHtml(initialsFor(conv.contactName))}
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="font-semibold text-[11.5px] text-slate-900 truncate">${lead.name}</span>
-                  <span class="text-[10px] text-slate-400 shrink-0">${lead.lastTime}</span>
+                  <span class="font-semibold text-[11.5px] text-slate-900 truncate">${escapeHtml(conv.contactName || formatDisplayPhone(conv.phone))}</span>
+                  <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(formatRelativeTime(conv.lastActiveAt))}</span>
                 </div>
                 <div class="flex items-center justify-between gap-1 mt-0.5">
-                  <span class="text-[10px] text-slate-500 truncate">${lead.phone}</span>
-                  <span class="text-[9.5px] font-semibold ${lead.aiAuto ? 'text-emerald-700' : 'text-amber-700'} shrink-0">
-                    ${lead.aiAuto ? 'AI Auto' : 'Human'}
+                  <span class="text-[10px] text-slate-500 truncate">${escapeHtml(formatDisplayPhone(conv.phone))}</span>
+                  <span class="text-[9.5px] font-semibold ${conv.aiPaused ? 'text-amber-700' : 'text-emerald-700'} shrink-0">
+                    ${conv.aiPaused ? 'Human' : 'AI Auto'}
                   </span>
                 </div>
-                <p class="text-[11px] text-slate-600 truncate mt-0.5">
-                  ${lead.messages.length > 0 ? '✓✓ ' : ''}${lastMsg}
-                </p>
+                <p class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(lastText)}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-1">
-                  <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-800 text-white">
-                    🌐 ${lead.country}
-                  </span>
+                  ${country ? `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-800 text-white">🌐 ${escapeHtml(country)}</span>` : ''}
                   <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${meta.pillClass}">
-                    ${meta.label}
-                  </span>
-                  <span class="text-[9px] font-medium px-1.5 py-0.5 rounded-md ${
-                    isStarted ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-50 text-slate-500 border border-slate-200'
-                  }">
-                    ${isStarted ? 'Process Active' : 'Not Started'}
+                    ${escapeHtml(meta.label)}
                   </span>
                 </div>
               </div>
@@ -1437,107 +1485,134 @@
         .join('');
     }
 
-    function selectLead(id) {
-      selectedLeadId = id;
+    function selectLead(phone) {
+      selectedLeadPhone = phone;
       renderLeadList();
       renderActiveConversation();
       openMobileChat();
     }
 
-    // Bulk Checkbox Selection Helpers
-    function updateBulkSelectionBar() {
-      const bar = document.getElementById('bulk-selection-bar');
-      const label = document.getElementById('bulk-selection-label');
-      const selectAllCb = document.getElementById('select-all-checkbox');
-      const filtered = getFilteredLeads();
-
-      if (selectAllCb) {
-        selectAllCb.checked = filtered.length > 0 && filtered.every((l) => checkedLeadIds.has(l.id));
+    function renderMessageBubbleHtml(msg, studentName) {
+      const mediaUrl = safeMediaUrl(msg.mediaUrl);
+      let mediaHtml = '';
+      if (mediaUrl) {
+        if (msg.mediaKind === 'image' || msg.mediaKind === 'sticker') {
+          mediaHtml = `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(msg.attachmentName || 'Image')}" class="max-h-48 rounded-lg mb-1.5 border border-slate-200 object-cover" /></a>`;
+        } else if (msg.mediaKind === 'video') {
+          mediaHtml = `<video src="${escapeHtml(mediaUrl)}" controls playsinline class="max-h-48 rounded-lg mb-1.5 bg-black"></video>`;
+        } else if (msg.mediaKind === 'audio') {
+          mediaHtml = `<audio src="${escapeHtml(mediaUrl)}" controls class="w-56 max-w-full h-8 mb-1.5"></audio>`;
+        } else {
+          mediaHtml = `<a href="${escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-800 underline mb-1">📄 ${escapeHtml(msg.attachmentName || 'View Document')}</a>`;
+        }
       }
-      if (!bar || !label) return;
 
-      if (checkedLeadIds.size > 0) {
-        bar.classList.remove('hidden');
-        label.textContent = `${checkedLeadIds.size} student${checkedLeadIds.size > 1 ? 's' : ''} selected`;
-      } else {
-        bar.classList.add('hidden');
+      const bodyText = msg.text ? `<p class="text-[11px] text-slate-800 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>` : '';
+      const statusText = msg.deliveryStatus === 'failed'
+        ? `<span class="text-rose-700 font-semibold" title="${escapeHtml(msg.deliveryError || 'Delivery failed')}">Failed</span>`
+        : msg.deliveryStatus
+        ? escapeHtml(msg.deliveryStatus)
+        : '';
+
+      if (msg.role === 'user') {
+        return `
+          <div class="flex justify-start">
+            <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-xs px-3 py-1.5 max-w-[84%] shadow-xs">
+              <div class="text-[9.5px] font-semibold text-slate-600 mb-0.5">${escapeHtml(studentName)}</div>
+              ${mediaHtml}${bodyText}
+              <div class="text-[9px] text-slate-400 text-right mt-0.5">${escapeHtml(msg.timestamp || '')}</div>
+            </div>
+          </div>
+        `;
       }
+
+      if (msg.role === 'human_agent') {
+        return `
+          <div class="flex justify-end">
+            <div class="bg-sky-100 border border-sky-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
+              <div class="text-[9.5px] font-semibold text-sky-900 mb-0.5">Human Counselor</div>
+              ${mediaHtml}${bodyText}
+              <div class="text-[9px] text-sky-800/80 text-right mt-0.5">${statusText} ${escapeHtml(msg.timestamp || '')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex justify-end">
+          <div class="bg-[#d9fdd3] border border-emerald-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
+            <div class="text-[9.5px] font-semibold text-emerald-900 mb-0.5">Zara AI (${escapeHtml(msg.aiModelUsed || 'Uni Help')})</div>
+            ${mediaHtml}${bodyText}
+            <div class="text-[9px] text-emerald-800/80 text-right mt-0.5">${statusText} ${escapeHtml(msg.timestamp || '')}</div>
+          </div>
+        </div>
+      `;
     }
 
-    function toggleLeadCheckbox(id, isChecked) {
-      if (isChecked) {
-        checkedLeadIds.add(id);
-      } else {
-        checkedLeadIds.delete(id);
-      }
-      updateBulkSelectionBar();
-      const targetCount = checkedLeadIds.size > 0 ? checkedLeadIds.size : getFilteredLeads().length;
-      document.getElementById('batch-count-badge').textContent = targetCount;
-      const fabBatchBadge = document.getElementById('fab-batch-count');
-      if (fabBatchBadge) fabBatchBadge.textContent = targetCount;
-    }
-
-    function toggleSelectAllVisible(isChecked) {
-      const filtered = getFilteredLeads();
-      if (isChecked) {
-        filtered.forEach((l) => checkedLeadIds.add(l.id));
-      } else {
-        filtered.forEach((l) => checkedLeadIds.delete(l.id));
-      }
-      renderLeadList();
-      updateFilterCounts();
-    }
-
-    function clearLeadCheckboxes() {
-      checkedLeadIds.clear();
-      renderLeadList();
-      updateFilterCounts();
-    }
-
-    function getBulkTargetLeads() {
-      if (checkedLeadIds.size > 0) {
-        return leads.filter((l) => checkedLeadIds.has(l.id));
-      }
-      return getFilteredLeads();
-    }
-
-    // Render Right Conversation & Zara Instruction Box
     function renderActiveConversation() {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
+      const emptyEl = document.getElementById('chat-empty-state');
+      const activeEl = document.getElementById('chat-active-container');
+      const conv = getWhatsAppLeads().find((c) => c.phone === selectedLeadPhone);
 
-      const meta = CONDITION_META[lead.condition] || CONDITION_META.process_not_started;
-      document.getElementById('active-avatar').textContent = lead.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
-      document.getElementById('active-name').textContent = lead.name;
-      document.getElementById('active-phone').textContent = lead.phone;
+      if (!conv) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        activeEl.classList.remove('flex');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+      activeEl.classList.add('flex');
+
+      const cond = inferCondition(conv);
+      const meta = CONDITION_META[cond] || CONDITION_META.process_not_started;
+      const country = inferCountry(conv);
+
+      document.getElementById('active-avatar').textContent = initialsFor(conv.contactName);
+      document.getElementById('active-name').textContent = conv.contactName || formatDisplayPhone(conv.phone);
+      document.getElementById('active-phone').textContent = formatDisplayPhone(conv.phone);
 
       const pill = document.getElementById('active-condition-pill');
       pill.textContent = meta.label;
       pill.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.pillClass}`;
 
-      document.getElementById('active-meta').innerHTML = `Target: <strong class="text-slate-700">${lead.target}</strong> · ${lead.qualification} · Docs: <strong class="text-slate-700">${lead.docsSummary}</strong>`;
-      document.getElementById('active-condition-select').value = lead.condition;
+      const metaParts = [];
+      if (country) metaParts.push(`Country: ${country}`);
+      if (conv.program || conv.leadProfile?.subject) metaParts.push(`Program: ${conv.program || conv.leadProfile.subject}`);
+      if (conv.leadProfile?.academicLevel) metaParts.push(`Level: ${conv.leadProfile.academicLevel}`);
+      if (conv.leadProfile?.goalTimeline) metaParts.push(`Intake: ${conv.leadProfile.goalTimeline}`);
+      document.getElementById('active-meta').textContent = metaParts.length > 0 ? metaParts.join(' · ') : 'Profile details will populate automatically as the student chats';
+
+      document.getElementById('active-condition-select').value = cond;
 
       const aiBtn = document.getElementById('toggle-ai-btn');
-      if (lead.aiAuto) {
+      if (!conv.aiPaused) {
         aiBtn.className = 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
-        aiBtn.innerHTML = '<span>⏸ Pause AI</span>';
+        aiBtn.textContent = '⏸ Pause AI';
       } else {
         aiBtn.className = 'px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold flex items-center gap-1 shrink-0 transition';
-        aiBtn.innerHTML = '<span>▶ Resume AI</span>';
+        aiBtn.textContent = '▶ Resume AI';
       }
 
-      document.getElementById('instr-student-name').textContent = lead.name;
-      document.getElementById('zara-instruction-input').value = lead.instruction || meta.defaultInstruction;
+      document.getElementById('instr-student-name').textContent = conv.contactName || formatDisplayPhone(conv.phone);
+      const instrInput = document.getElementById('zara-instruction-input');
+      if (document.activeElement !== instrInput) {
+        instrInput.value = conv.customInstructions || '';
+      }
+      document.getElementById('instr-updated-label').textContent = conv.customInstructionsUpdatedAt
+        ? `Updated ${conv.customInstructionsUpdatedAt}`
+        : '';
 
       const chatContainer = document.getElementById('chat-messages');
-      if (lead.messages.length === 0) {
+      const msgs = conv.messages || [];
+      if (msgs.length === 0) {
         chatContainer.innerHTML = `
           <div class="h-full flex flex-col items-center justify-center text-center p-6">
             <div class="bg-white/90 border border-slate-200 rounded-xl p-4 max-w-sm shadow-xs">
-              <p class="text-xs font-semibold text-slate-800">No WhatsApp conversation started yet</p>
+              <p class="text-xs font-semibold text-slate-800">No messages yet</p>
               <p class="text-[11px] text-slate-500 mt-1">
-                Click <strong>"Send Zara Follow-up Now"</strong> above to have Zara automatically send a personalized study-abroad greeting to ${lead.name}.
+                Type a human counselor reply below or enter Zara instructions above and click <strong>Send Zara Follow-up Now</strong>.
               </p>
             </div>
           </div>
@@ -1545,302 +1620,248 @@
         return;
       }
 
-      chatContainer.innerHTML = lead.messages
-        .map((msg) => {
-          if (msg.sender === 'student') {
-            return `
-              <div class="flex justify-start">
-                <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-xs px-3 py-1.5 max-w-[84%] shadow-xs">
-                  <div class="text-[9.5px] font-semibold text-slate-600 mb-0.5">${lead.name}</div>
-                  <p class="text-[11px] text-slate-800 leading-relaxed">${msg.text}</p>
-                  <div class="text-[9px] text-slate-400 text-right mt-0.5">${msg.time}</div>
-                </div>
-              </div>
-            `;
-          } else if (msg.sender === 'zara') {
-            return `
-              <div class="flex justify-end">
-                <div class="bg-[#d9fdd3] border border-emerald-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
-                  <div class="text-[9.5px] font-semibold text-emerald-900 mb-0.5">Zara AI (Uni Help Counselor)</div>
-                  <p class="text-[11px] text-slate-900 leading-relaxed">${msg.text}</p>
-                  <div class="text-[9px] text-emerald-800/80 text-right mt-0.5">${msg.status || 'Sent'} ${msg.time} ✓✓</div>
-                </div>
-              </div>
-            `;
-          } else {
-            return `
-              <div class="flex justify-end">
-                <div class="bg-sky-100 border border-sky-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
-                  <div class="text-[9.5px] font-semibold text-sky-900 mb-0.5">Human Counselor</div>
-                  <p class="text-[11px] text-slate-900 leading-relaxed">${msg.text}</p>
-                  <div class="text-[9px] text-sky-800/80 text-right mt-0.5">${msg.status || 'Sent'} ${msg.time} ✓✓</div>
-                </div>
-              </div>
-            `;
-          }
-        })
+      chatContainer.innerHTML = msgs
+        .map((m) => renderMessageBubbleHtml(m, conv.contactName || formatDisplayPhone(conv.phone)))
         .join('');
-
       chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    // Generate realistic Zara response based on student condition, instruction, and 50-chat training
-    function generateZaraResponse(lead, customInstruction) {
-      const firstName = lead.name.split(' ')[0];
-      const instr = (customInstruction || lead.instruction || '').toLowerCase();
-
-      if (instr.includes('idle') || instr.includes('doing nothing') || lead.condition === 'idle_in_chat') {
-        return `Hi ${firstName}! Just checking in from Uni Help Consultants—we noticed your chat paused earlier. Are you still planning for ${lead.country} in the upcoming intake? Share your latest CGPA/percentage and we can send your university options right away.`;
-      }
-      if (instr.includes('other countr') || lead.condition === 'other_countries' || lead.country === 'Other') {
-        return `Hi ${firstName}! Besides UK & Canada, we also assist with top universities in UAE, Malaysia, USA, Turkey, and Europe with smooth visa processes. What is your approximate annual budget and preferred degree so I can suggest the best country for you?`;
-      }
-      if (instr.includes('interested') || lead.condition === 'interested') {
-        return `Great to see you ready to move forward, ${firstName}! To officially start your ${lead.country} admission process, please share your latest academic transcripts and passport scan here so we can lock your shortlist.`;
-      }
-      if (instr.includes('budget') || lead.condition === 'budget_issue') {
-        return `Hi ${firstName}! Good news for ${lead.country}—public universities offer zero or very minimal tuition fees, and we can also check partial scholarship options. To shortlist the best fit for your profile, roughly what annual budget range are you comfortable with?`;
-      }
-      if (instr.includes('german') || lead.condition === 'german_track') {
-        return `Hi ${firstName}! At Uni Help Consultants, we guide you through both university admission and our live German language classes from A1 to B2. Are you planning to start with beginner A1 or do you already have a German level certificate?`;
-      }
-      if (instr.includes('doc') || instr.includes('transcript') || lead.condition === 'pending_docs') {
-        return `Hi ${firstName}, just checking in from Uni Help Consultants! Please share your latest academic transcripts and passport copy here whenever convenient so we can finalize your ${lead.target} university shortlist.`;
-      }
-      if (lead.condition === 'docs_sent' || lead.condition === 'process_started') {
-        return `Thank you ${firstName}! Your admission process for ${lead.target} is active and we have your ${lead.docsSummary} on file. Could you also confirm if you have an English test score or MOI certificate ready?`;
-      }
-      return `Assalam-o-Alaikum ${firstName}! Thank you for connecting with Uni Help Consultants. To start your study-abroad process for ${lead.country}, could you share your latest qualification/CGPA and preferred intake?`;
-    }
-
-    // Studio Actions
+    // =========================================================
+    // REAL STUDIO ACTIONS (WHATSAPP)
+    // =========================================================
     function applyPresetInstruction(presetKey) {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      const text = PRESET_INSTRUCTIONS[presetKey];
+      const text = PRESET_INSTRUCTIONS[presetKey] || '';
       document.getElementById('zara-instruction-input').value = text;
-      lead.instruction = text;
-      showToast('Pre-filled instruction loaded for Zara');
+      showToast('Loaded instruction template — click Save or Send Follow-up Now', 'info');
     }
 
-    function saveInstruction() {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      lead.instruction = document.getElementById('zara-instruction-input').value.trim();
-      const badge = document.getElementById('instr-saved-badge');
-      badge.classList.remove('hidden');
-      setTimeout(() => badge.classList.add('hidden'), 2500);
-      showToast(`Saved Zara instruction for ${lead.name}`);
-    }
-
-    function triggerZaraFollowUpNow() {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      const instruction = document.getElementById('zara-instruction-input').value.trim();
-      lead.instruction = instruction;
-
-      const replyText = generateZaraResponse(lead, instruction);
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      lead.messages.push({
-        sender: 'zara',
-        text: replyText,
-        time: now,
-        status: 'Delivered'
-      });
-      lead.lastTime = now;
-      if (lead.condition === 'process_not_started') {
-        lead.condition = 'interested';
-      }
-
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-      showToast(`Zara sent automated WhatsApp follow-up to ${lead.name}`);
-    }
-
-    function updateStudentCondition(newCondition) {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      lead.condition = newCondition;
-      if (newCondition === 'process_started' || newCondition === 'docs_sent') {
-        lead.processStarted = true;
-      } else if (newCondition === 'process_not_started') {
-        lead.processStarted = false;
-      }
-      lead.instruction = CONDITION_META[newCondition].defaultInstruction;
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-      showToast(`Updated ${lead.name} to "${CONDITION_META[newCondition].label}"`);
-    }
-
-    function toggleInstructionsCollapse() {
-      instructionsCollapsed = !instructionsCollapsed;
-      const body = document.getElementById('instructions-body');
-      const btn = document.getElementById('collapse-instr-btn');
-      if (instructionsCollapsed) {
-        body.classList.add('hidden');
-        btn.textContent = 'Show ▼';
-      } else {
-        body.classList.remove('hidden');
-        btn.textContent = 'Hide ▲';
+    async function saveInstruction() {
+      if (!selectedLeadPhone) return;
+      const instructions = document.getElementById('zara-instruction-input').value.trim();
+      try {
+        const res = await fetch(`/api/whatsapp/conversations/${encodeURIComponent(selectedLeadPhone)}/instructions`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ instructions })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save instructions');
+        const badge = document.getElementById('instr-saved-badge');
+        badge.classList.remove('hidden');
+        setTimeout(() => badge.classList.add('hidden'), 2500);
+        showToast('Saved Zara instructions');
+      } catch (err) {
+        showToast(err.message || 'Save failed', 'error');
       }
     }
 
-    function sendManualHumanReply() {
+    async function triggerZaraFollowUpNow() {
+      if (!selectedLeadPhone) return;
+      const instructions = document.getElementById('zara-instruction-input').value.trim();
+      if (!instructions) {
+        showToast('Enter instructions or pick a preset first', 'error');
+        return;
+      }
+      const btn = document.getElementById('followup-now-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch(`/api/whatsapp/conversations/${encodeURIComponent(selectedLeadPhone)}/ai-followup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ instructions })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Follow-up failed');
+        if (data.delivery?.status === 'failed') {
+          showToast(`Generated reply, but WhatsApp delivery failed: ${data.delivery.error || 'Check Meta token'}`, 'error');
+        } else {
+          showToast('Zara generated and sent a real WhatsApp follow-up');
+        }
+      } catch (err) {
+        showToast(err.message || 'Failed to send AI follow-up', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Send Zara Follow-up Now';
+      }
+    }
+
+    async function updateStudentCondition(newCondition) {
+      if (!selectedLeadPhone) return;
+      try {
+        const res = await fetch(`/api/whatsapp/conversations/${encodeURIComponent(selectedLeadPhone)}/stage`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ condition: newCondition })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update stage');
+        showToast(`Stage updated to "${CONDITION_META[newCondition]?.label || newCondition}"`);
+      } catch (err) {
+        showToast(err.message || 'Could not update stage', 'error');
+      }
+    }
+
+    async function toggleStudentAI() {
+      const conv = getWhatsAppLeads().find((c) => c.phone === selectedLeadPhone);
+      if (!conv) return;
+      const nextPaused = !conv.aiPaused;
+      try {
+        const res = await fetch('/api/whatsapp/toggle-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: conv.phone, aiPaused: nextPaused })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to toggle AI');
+        showToast(nextPaused ? 'Zara AI paused — human counselor takeover active' : 'Zara AI resumed for this student', 'info');
+      } catch (err) {
+        showToast(err.message || 'Could not toggle AI', 'error');
+      }
+    }
+
+    function handleWaFileSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 11 * 1024 * 1024) {
+        showToast('File must be smaller than 11 MB', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = typeof reader.result === 'string' ? reader.result : '';
+        const comma = res.indexOf(',');
+        pendingWaAttachment = {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64Data: comma >= 0 ? res.slice(comma + 1) : res
+        };
+        document.getElementById('wa-attach-label').textContent = `Attached: ${file.name}`;
+        document.getElementById('wa-attach-bar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearWaAttachment() {
+      pendingWaAttachment = null;
+      const inp = document.getElementById('wa-file-input');
+      if (inp) inp.value = '';
+      document.getElementById('wa-attach-bar').classList.add('hidden');
+    }
+
+    async function sendManualHumanReply() {
+      if (!selectedLeadPhone) return;
       const input = document.getElementById('manual-reply-input');
       const text = input.value.trim();
-      if (!text) return;
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
+      if (!text && !pendingWaAttachment) return;
 
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      lead.messages.push({ sender: 'human', text, time: now, status: 'Sent' });
-      lead.lastTime = now;
-      lead.aiAuto = false;
-      if (lead.condition === 'process_not_started') lead.condition = 'interested';
+      const btn = document.getElementById('wa-send-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      const attachmentToSend = pendingWaAttachment;
 
-      input.value = '';
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-    }
-
-    function simulateStudentIncomingReply() {
-      const input = document.getElementById('manual-reply-input');
-      const text = input.value.trim() || 'Can you check my eligibility and fee structure for next intake?';
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      lead.messages.push({ sender: 'student', text, time: now });
-      lead.lastTime = now;
-      if (lead.condition === 'process_not_started' || lead.condition === 'idle_in_chat') {
-        lead.condition = 'interested';
-      }
-
-      if (/budget|fee|afford|cheap|scholarship|low/i.test(text)) {
-        lead.condition = 'budget_issue';
-      } else if (/german|a1|a2|b1|b2/i.test(text)) {
-        lead.condition = 'german_track';
-      } else if (/other countr|usa|uae|dubai|malaysia|turkey/i.test(text)) {
-        lead.condition = 'other_countries';
-        lead.country = 'Other';
-      }
-
-      input.value = '';
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-
-      if (lead.aiAuto) {
-        setTimeout(() => {
-          const reply = generateZaraResponse(lead, lead.instruction);
-          lead.messages.push({ sender: 'zara', text: reply, time: now, status: 'Delivered' });
-          renderLeadList();
-          renderActiveConversation();
-          showToast(`Zara replied automatically to ${lead.name}`);
-        }, 650);
+      try {
+        const res = await fetch('/api/whatsapp/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone: selectedLeadPhone,
+            text,
+            attachment: attachmentToSend || undefined
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to send reply');
+        input.value = '';
+        clearWaAttachment();
+        if (data.delivery?.status === 'failed') {
+          showToast(`Saved in inbox, but Meta delivery failed: ${data.delivery.error || 'Check WhatsApp token'}`, 'error');
+        } else {
+          showToast('Reply sent via WhatsApp');
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not send reply', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send ➤';
       }
     }
 
-    function simulateStudentDocUpload() {
-      const lead = leads.find((l) => l.id === selectedLeadId);
-      if (!lead) return;
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      lead.messages.push({
-        sender: 'student',
-        text: '📄 Uploaded: Academic_Transcripts_and_Passport.pdf',
-        time: now
+    // =========================================================
+    // BULK SELECTION & REAL BULK SEND
+    // =========================================================
+    function updateBulkSelectionBar() {
+      const bar = document.getElementById('bulk-selection-bar');
+      const label = document.getElementById('bulk-selection-label');
+      const selectAllCb = document.getElementById('select-all-checkbox');
+      const filtered = getFilteredLeads();
+
+      if (selectAllCb) {
+        selectAllCb.checked = filtered.length > 0 && filtered.every((c) => checkedPhones.has(c.phone));
+      }
+      if (!bar || !label) return;
+      if (checkedPhones.size > 0) {
+        bar.classList.remove('hidden');
+        label.textContent = `${checkedPhones.size} student${checkedPhones.size > 1 ? 's' : ''} selected`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function toggleLeadCheckbox(phone, isChecked) {
+      if (isChecked) checkedPhones.add(phone);
+      else checkedPhones.delete(phone);
+      updateBulkSelectionBar();
+      const targetCount = checkedPhones.size > 0 ? checkedPhones.size : getFilteredLeads().length;
+      document.getElementById('batch-count-badge').textContent = targetCount;
+      const fabBatchBadge = document.getElementById('fab-batch-count');
+      if (fabBatchBadge) fabBatchBadge.textContent = targetCount;
+    }
+
+    function toggleSelectAllVisible(isChecked) {
+      const filtered = getFilteredLeads();
+      filtered.forEach((c) => {
+        if (isChecked) checkedPhones.add(c.phone);
+        else checkedPhones.delete(c.phone);
       });
-      lead.condition = 'docs_sent';
-      lead.processStarted = true;
-      lead.docsSummary = 'Transcript + Passport (Just Uploaded)';
-      lead.instruction = CONDITION_META.docs_sent.defaultInstruction;
-      lead.lastTime = now;
-
-      updateFilterCounts();
       renderLeadList();
-      renderActiveConversation();
-      showToast(`${lead.name} moved automatically to "Process Started" & "Sent Documents"`);
-
-      if (lead.aiAuto) {
-        setTimeout(() => {
-          lead.messages.push({
-            sender: 'zara',
-            text: generateZaraResponse(lead, lead.instruction),
-            time: now,
-            status: 'Delivered'
-          });
-          renderLeadList();
-          renderActiveConversation();
-        }, 650);
-      }
+      updateFilterCounts();
     }
 
-    function simulateIncomingStudent() {
-      const id = 'L' + (leads.length + 1);
-      const newLead = {
-        id,
-        name: 'Farhan Mahmood',
-        phone: '+92 309 5512094',
-        country: 'Germany',
-        target: 'Germany (MS Renewable Energy)',
-        qualification: 'BS Electrical Eng · 3.25 CGPA',
-        docsSummary: 'None Yet',
-        processStarted: false,
-        condition: 'process_not_started',
-        aiAuto: true,
-        lastTime: 'Just now',
-        instruction: CONDITION_META.process_not_started.defaultInstruction,
-        messages: []
-      };
-      leads.unshift(newLead);
-      selectedLeadId = id;
-      setFilter('all');
-      showToast('New landing lead arrived from zara.unihelpconsultants.com');
+    function clearLeadCheckboxes() {
+      checkedPhones.clear();
+      renderLeadList();
+      updateFilterCounts();
     }
 
-    // Batch Follow-Up Modal
+    function getBulkTargetLeads() {
+      const leads = getWhatsAppLeads();
+      const base = checkedPhones.size > 0
+        ? leads.filter((c) => checkedPhones.has(c.phone))
+        : getFilteredLeads();
+      return base.filter((c) => !c.aiPaused);
+    }
+
     function openBatchModal() {
       const targets = getBulkTargetLeads();
       if (targets.length === 0) {
-        showToast('No students selected or in current filter to message', 'info');
+        showToast('No active (non-paused) WhatsApp students to message', 'info');
         return;
       }
-      const filterNames = {
-        all: 'All Students',
-        process_started: 'Process Started',
-        process_not_started: 'Process Not Started',
-        idle_in_chat: 'In Chat / Doing Nothing',
-        interested: 'Interested Leads',
-        other_countries: 'Other Countries',
-        docs_sent: 'Sent Documents',
-        pending_docs: 'Pending Documents',
-        budget_issue: 'Budget Issues',
-        german_track: 'German A1–B2 Track'
-      };
 
-      const countryLabel = activeCountryFilter === 'all' ? '' : ` · Country: ${activeCountryFilter}`;
-      const groupTitle =
-        checkedLeadIds.size > 0
-          ? `Custom Selected Batch (${checkedLeadIds.size} Leads)`
-          : `${filterNames[activeFilter] || 'Filtered Segment'}${countryLabel}`;
+      const groupTitle = checkedPhones.size > 0
+        ? `Selected Batch (${targets.length} Active Leads)`
+        : `Filtered Segment (${targets.length} Active Leads)`;
 
       document.getElementById('modal-target-count').textContent = `${targets.length} student${targets.length > 1 ? 's' : ''}`;
       document.getElementById('modal-filter-name').textContent = groupTitle;
-
-      const defaultInstr =
+      document.getElementById('batch-instruction-text').value =
         CONDITION_META[activeFilter]?.defaultInstruction ||
-        'Send a personalized study-abroad follow-up matching each student’s current condition (process stage, country, budget, or documents) as Zara from Uni Help Consultants.';
-      document.getElementById('batch-instruction-text').value = defaultInstr;
+        'Send a personalized study-abroad follow-up as Zara from Uni Help Consultants asking if they need help with their upcoming intake.';
 
       document.getElementById('modal-recipient-pills').innerHTML = targets
-        .map(
-          (l) =>
-            `<span class="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-medium text-slate-700">${l.name} · ${l.country} (${l.phone})</span>`
-        )
+        .map((c) => `<span class="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[10px] font-medium text-slate-700">${escapeHtml(c.contactName || formatDisplayPhone(c.phone))} (${escapeHtml(formatDisplayPhone(c.phone))})</span>`)
         .join('');
 
       document.getElementById('batch-progress-wrapper').classList.add('hidden');
@@ -1863,8 +1884,13 @@
       if (targets.length === 0) return;
 
       const customInstr = document.getElementById('batch-instruction-text').value.trim();
+      if (!customInstr) {
+        showToast('Please enter Zara instructions first', 'error');
+        return;
+      }
+
       const pace = document.getElementById('batch-delay-mode').value;
-      const stepDelay = pace === 'safe' ? 450 : 120;
+      const stepDelay = pace === 'safe' ? 2000 : 500;
 
       const progressWrap = document.getElementById('batch-progress-wrapper');
       const progressBar = document.getElementById('batch-progress-bar');
@@ -1875,38 +1901,40 @@
       progressWrap.classList.remove('hidden');
       dispatchBtn.disabled = true;
 
+      let sent = 0;
+      let failed = 0;
+
       for (let i = 0; i < targets.length; i++) {
-        const lead = targets[i];
-        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const reply = generateZaraResponse(lead, customInstr);
-
-        lead.messages.push({
-          sender: 'zara',
-          text: reply,
-          time: now,
-          status: 'Delivered'
-        });
-        lead.lastTime = now;
-        if (lead.condition === 'process_not_started') {
-          lead.condition = 'interested';
+        const conv = targets[i];
+        progressStatus.textContent = `Sending to ${conv.contactName || formatDisplayPhone(conv.phone)}...`;
+        try {
+          const res = await fetch(`/api/whatsapp/conversations/${encodeURIComponent(conv.phone)}/ai-followup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instructions: customInstr })
+          });
+          const data = await res.json();
+          if (res.ok && data.delivery?.status !== 'failed') sent++;
+          else failed++;
+        } catch (_) {
+          failed++;
         }
-
         const pct = Math.round(((i + 1) / targets.length) * 100);
         progressBar.style.width = `${pct}%`;
         progressCounter.textContent = `${i + 1} / ${targets.length}`;
-        progressStatus.textContent = `Sent personalized WhatsApp to ${lead.name}...`;
-
-        await new Promise((r) => setTimeout(r, stepDelay));
+        if (i < targets.length - 1) {
+          await new Promise((r) => setTimeout(r, stepDelay));
+        }
       }
 
+      dispatchBtn.disabled = false;
       closeBatchModal();
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-      showToast(`Bulk Auto-Send complete: ${targets.length} personalized WhatsApp messages delivered!`);
+      showToast(`Bulk send finished: ${sent} sent${failed ? `, ${failed} failed` : ''}`, failed ? 'info' : 'success');
     }
 
-    // New Student Modal
+    // =========================================================
+    // NEW REAL STUDENT LEAD MODAL
+    // =========================================================
     function openNewLeadModal() {
       const modal = document.getElementById('new-lead-modal');
       modal.classList.remove('hidden');
@@ -1917,185 +1945,71 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
-    function createNewLead() {
-      const name = document.getElementById('new-lead-name').value.trim() || 'Student Lead';
-      const phone = document.getElementById('new-lead-phone').value.trim() || '+92 300 0000000';
+    async function createNewLead() {
+      const name = document.getElementById('new-lead-name').value.trim();
+      const phone = document.getElementById('new-lead-phone').value.trim();
       const country = document.getElementById('new-lead-country').value;
-      const program = document.getElementById('new-lead-target').value.trim() || 'Study Abroad Inquiry';
+      const program = document.getElementById('new-lead-target').value.trim();
       const condition = document.getElementById('new-lead-condition').value;
-      const isStarted = condition === 'process_started' || condition === 'docs_sent';
 
-      const id = 'L' + (leads.length + 1);
-      leads.unshift({
-        id,
-        name,
-        phone,
-        country,
-        target: `${country} (${program})`,
-        qualification: 'Profile Pending',
-        docsSummary: condition === 'docs_sent' ? 'Transcript Sent' : 'Pending',
-        processStarted: isStarted,
-        condition,
-        aiAuto: true,
-        lastTime: 'Just now',
-        instruction: CONDITION_META[condition].defaultInstruction,
-        messages: []
-      });
+      if (!phone) {
+        showToast('WhatsApp number with country code is required', 'error');
+        return;
+      }
 
-      selectedLeadId = id;
-      closeNewLeadModal();
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-      openMobileChat();
-      showToast(`Added ${name} (${country}) to Zara Conversion Studio`);
+      try {
+        const res = await fetch('/api/whatsapp/conversations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, country, program, condition })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not add student');
+        document.getElementById('new-lead-name').value = '';
+        document.getElementById('new-lead-phone').value = '';
+        document.getElementById('new-lead-target').value = '';
+        selectedLeadPhone = data.conversation.phone;
+        closeNewLeadModal();
+        await refreshLiveStore();
+        openMobileChat();
+        showToast(`Saved ${data.conversation.contactName} to Zara Studio`);
+      } catch (err) {
+        showToast(err.message || 'Could not create lead', 'error');
+      }
     }
 
-    // Export Filtered CSV
-    function exportFilteredCSV() {
-      const filtered = getFilteredLeads();
-      const header = ['Name', 'Phone', 'Country', 'Target', 'Condition', 'ProcessStarted', 'DocsStatus', 'AIAuto'];
-      const rows = filtered.map((l) => [
-        `"${l.name}"`,
-        `"${l.phone}"`,
-        `"${l.country}"`,
-        `"${l.target}"`,
-        `"${CONDITION_META[l.condition]?.label || l.condition}"`,
-        l.processStarted ? 'Yes' : 'No',
-        `"${l.docsSummary}"`,
-        l.aiAuto
-      ]);
-      const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `zara-unihelp-${activeCountryFilter}-${activeFilter}-leads.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${filtered.length} filtered leads to CSV`);
-    }
-
-    // Render Knowledge Base & Excel Training Tab
-    function renderKBTable() {
-      const tbody = document.getElementById('kb-table-body');
-      tbody.innerHTML = trainingExamples
-        .map(
-          (item, idx) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-3 font-semibold text-emerald-800 whitespace-nowrap">${item.category}</td>
-            <td class="py-2.5 px-3 text-slate-700 max-w-xs">${item.question}</td>
-            <td class="py-2.5 px-3 text-slate-800 max-w-md">${item.answer}</td>
-            <td class="py-2.5 px-3 text-right">
-              <button onclick="toggleTrainingRow(${idx})" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                item.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
-              }">
-                ${item.active ? 'Active in Prompt' : 'Paused'}
-              </button>
-            </td>
-          </tr>
-        `
-        )
-        .join('');
-    }
-
-    function toggleTrainingRow(idx) {
-      trainingExamples[idx].active = !trainingExamples[idx].active;
-      renderKBTable();
-      showToast('Updated Zara training example status');
-    }
-
-    function handleMockExcelUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      trainingExamples.unshift({
-        category: 'Excel Import (' + file.name + ')',
-        question: 'Can I apply with a 2-year bachelor degree or study gap?',
-        answer: 'Yes, we evaluate study gaps with proper experience/justification letters and match you with universities accepting your exact academic background.',
-        active: true
-      });
-      renderKBTable();
-      showToast(`Loaded "${file.name}" into Zara's training memory`);
-    }
-
-    function openAddTrainingModal() {
-      trainingExamples.unshift({
-        category: 'Visa & Blocked Account',
-        question: 'How much bank statement or blocked account is needed for Germany?',
-        answer: 'For a German student visa, you need a blocked account covering 1 year of living expenses (approx. €11,904). We guide you step-by-step on opening it.',
-        active: true
-      });
-      renderKBTable();
-      showToast('Added new Q&A pair to Zara Knowledge Base');
-    }
-
-    // Render Automation Rules Tab
-    function renderAutomationCards() {
-      const grid = document.getElementById('automation-cards-grid');
-      grid.innerHTML = automationRules
-        .map(
-          (rule, idx) => `
-          <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 bg-slate-50/50">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-900">${rule.title}</span>
-                <button onclick="toggleRule(${idx})" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  rule.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
-                }">
-                  ${rule.enabled ? 'Active' : 'Off'}
-                </button>
-              </div>
-              <div class="text-[10px] font-semibold text-amber-800 mt-1">Trigger: ${rule.condition}</div>
-              <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${rule.description}</p>
-            </div>
-            <div class="pt-2 border-t border-slate-200/70 flex justify-between items-center text-[10px] text-slate-500">
-              <span>Channel: WhatsApp Cloud</span>
-              <span class="text-emerald-700 font-medium">Zara AI Personalized</span>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function toggleRule(idx) {
-      automationRules[idx].enabled = !automationRules[idx].enabled;
-      renderAutomationCards();
-      showToast(`Automation rule "${automationRules[idx].title}" ${automationRules[idx].enabled ? 'enabled' : 'paused'}`);
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
-      showToast(soundEnabled ? 'Notification sound enabled' : 'Notifications muted', 'info');
-    }
-
-    // Website Visitors & Widget Preview Functions
+    // =========================================================
+    // TAB 2: REAL WEBSITE VISITORS
+    // =========================================================
     function renderVisitorList() {
+      const visitors = getWebsiteVisitors();
       const listEl = document.getElementById('visitor-list');
-      if (!listEl) return;
-      document.getElementById('nav-visitor-count').textContent = websiteVisitors.length;
-      document.getElementById('visitor-list-badge').textContent = websiteVisitors.length;
+      document.getElementById('nav-visitor-count').textContent = visitors.length;
+      document.getElementById('visitor-list-badge').textContent = visitors.length;
 
-      listEl.innerHTML = websiteVisitors
+      if (visitors.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-[11px] text-slate-400">No website visitor conversations yet. Install the script above on unihelpconsultants.com to receive live chats.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visitors
         .map((v) => {
-          const isSel = v.id === selectedVisitorId;
-          const last = v.messages[v.messages.length - 1]?.text || '';
+          const isSel = v.phone === selectedVisitorId;
+          const msgs = v.messages || [];
+          const last = msgs.length > 0 ? (msgs[msgs.length - 1].text || '[Attachment]') : 'Session started';
           return `
-            <div onclick="selectVisitor('${v.id}')" class="p-3 cursor-pointer transition ${
+            <div onclick="selectVisitor('${escapeHtml(v.phone)}')" class="p-3 cursor-pointer transition ${
               isSel ? 'bg-sky-50 border-l-4 border-sky-700' : 'hover:bg-slate-50'
             }">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-semibold text-[11px] text-slate-900">${v.label}</span>
-                <span class="text-[10px] text-slate-400">${v.lastTime}</span>
+                <span class="font-semibold text-[11px] text-slate-900 truncate">${escapeHtml(v.contactName || 'Website Visitor')}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(formatRelativeTime(v.lastActiveAt))}</span>
               </div>
-              <div class="flex items-center gap-1.5 mt-1">
-                <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${v.page}</span>
-                <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full ${
-                  v.whatsapp !== 'Not captured yet' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                }">${v.whatsapp}</span>
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                ${v.visitorEmail ? `<span class="text-[9.5px] font-medium px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 truncate max-w-[170px]">${escapeHtml(v.visitorEmail)}</span>` : ''}
+                ${v.visitorPhone ? `<span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(v.visitorPhone)}</span>` : ''}
               </div>
-              <p class="text-[11px] text-slate-600 truncate mt-1">${last}</p>
+              <p class="text-[11px] text-slate-600 truncate mt-1">${escapeHtml(last)}</p>
             </div>
           `;
         })
@@ -2109,128 +2023,549 @@
     }
 
     function renderActiveVisitorChat() {
-      const v = websiteVisitors.find((item) => item.id === selectedVisitorId);
-      if (!v) return;
-      document.getElementById('active-visitor-title').textContent = v.label;
-      document.getElementById('active-visitor-page').textContent = v.page;
-      document.getElementById('active-visitor-wa').innerHTML = `WhatsApp Captured: <strong class="text-emerald-700">${v.whatsapp}</strong> · Auto-replied by Zara`;
+      const emptyEl = document.getElementById('visitor-empty-state');
+      const activeEl = document.getElementById('visitor-active-container');
+      const v = getWebsiteVisitors().find((item) => item.phone === selectedVisitorId);
+
+      if (!v) {
+        emptyEl.classList.remove('hidden');
+        activeEl.classList.add('hidden');
+        activeEl.classList.remove('flex');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      activeEl.classList.remove('hidden');
+      activeEl.classList.add('flex');
+
+      document.getElementById('active-visitor-title').textContent = v.contactName || 'Website Visitor';
+      document.getElementById('active-visitor-page').textContent = v.pageUrl || 'unihelpconsultants.com';
+      const metaParts = [];
+      if (v.visitorEmail) metaParts.push(`Email: ${v.visitorEmail}`);
+      if (v.visitorPhone) metaParts.push(`WhatsApp: ${v.visitorPhone}`);
+      metaParts.push(v.aiPaused ? 'AI Paused (Human Takeover)' : 'Zara AI Active');
+      document.getElementById('active-visitor-meta').textContent = metaParts.join(' · ');
+
+      const aiBtn = document.getElementById('visitor-toggle-ai-btn');
+      aiBtn.textContent = v.aiPaused ? '▶ Resume AI' : '⏸ Pause AI';
 
       const container = document.getElementById('visitor-chat-messages');
-      container.innerHTML = v.messages
-        .map((m) =>
-          m.sender === 'visitor'
-            ? `<div class="flex justify-start"><div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs px-3 py-2 max-w-[82%] shadow-xs"><div class="text-[10px] font-semibold text-sky-800 mb-0.5">Website Visitor</div><p class="text-[11px] text-slate-800">${m.text}</p><div class="text-[9px] text-slate-400 text-right mt-0.5">${m.time}</div></div></div>`
-            : `<div class="flex justify-end"><div class="bg-[#d9fdd3] border border-emerald-200 rounded-2xl rounded-tr-xs px-3 py-2 max-w-[82%] shadow-xs"><div class="text-[10px] font-semibold text-emerald-900 mb-0.5">Zara AI (Website Widget)</div><p class="text-[11px] text-slate-900">${m.text}</p><div class="text-[9px] text-emerald-800/80 text-right mt-0.5">${m.time}</div></div></div>`
-        )
+      const msgs = v.messages || [];
+      if (msgs.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-[11px] text-slate-500">Visitor opened chat and has not sent a message yet.</div>`;
+        return;
+      }
+      container.innerHTML = msgs
+        .map((m) => renderMessageBubbleHtml(m, v.contactName || 'Website Visitor'))
         .join('');
       container.scrollTop = container.scrollHeight;
     }
 
-    function sendVisitorMessage() {
-      const input = document.getElementById('visitor-test-input');
+    async function toggleVisitorAI() {
+      const v = getWebsiteVisitors().find((item) => item.phone === selectedVisitorId);
+      if (!v) return;
+      try {
+        const res = await fetch('/api/whatsapp/toggle-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: v.phone, aiPaused: !v.aiPaused })
+        });
+        if (!res.ok) throw new Error('Could not toggle AI');
+        showToast(!v.aiPaused ? 'Zara AI paused for this website visitor' : 'Zara AI resumed', 'info');
+      } catch (err) {
+        showToast(err.message || 'Action failed', 'error');
+      }
+    }
+
+    async function sendHumanVisitorReply() {
+      if (!selectedVisitorId) return;
+      const input = document.getElementById('visitor-reply-input');
       const text = input.value.trim();
       if (!text) return;
-      const v = websiteVisitors.find((item) => item.id === selectedVisitorId);
-      if (!v) return;
-
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      v.messages.push({ sender: 'visitor', text, time: now });
-      v.lastTime = 'Just now';
-
-      const phoneMatch = text.match(/(\+?\d[\d\s-]{8,14})/);
-      if (phoneMatch) v.whatsapp = phoneMatch[0].trim();
-
-      input.value = '';
-      renderVisitorList();
-      renderActiveVisitorChat();
-
-      setTimeout(() => {
-        const reply =
-          v.whatsapp !== 'Not captured yet'
-            ? `Thank you! Zara has synced your WhatsApp (${v.whatsapp}) with Uni Help Consultants. Would you like us to send the university shortlist & fee guide directly on WhatsApp now?`
-            : `Welcome to Uni Help Consultants! I would love to guide you on ${v.country} admissions. Could you share your latest qualification and WhatsApp number so I can send full details?`;
-        v.messages.push({ sender: 'zara', text: reply, time: now });
-        renderVisitorList();
-        renderActiveVisitorChat();
-        showToast('Zara auto-replied to website visitor');
-      }, 500);
-    }
-
-    function simulateWebsiteVisitor() {
-      const id = 'V' + (websiteVisitors.length + 1);
-      const num = 4093 + websiteVisitors.length;
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      websiteVisitors.unshift({
-        id,
-        label: `Visitor #${num} · Faisalabad, PK`,
-        page: '/sop-and-admissions',
-        whatsapp: 'Not captured yet',
-        country: 'Germany',
-        lastTime: 'Just now',
-        messages: [
-          { sender: 'visitor', text: 'Hello, can Uni Help Consultants help with my SOP and Germany admission?', time: now },
-          { sender: 'zara', text: 'Assalam-o-Alaikum! Yes, we assist with university selection, SOP/LOR drafting, and complete Germany applications. Please share your WhatsApp number and last degree so we can guide you!', time: now }
-        ]
-      });
-      selectedVisitorId = id;
-      renderVisitorList();
-      renderActiveVisitorChat();
-      showToast(`Visitor #${num} landed on unihelpconsultants.com — Zara replied automatically!`);
-    }
-
-    function moveVisitorToWhatsAppInbox() {
-      const v = websiteVisitors.find((item) => item.id === selectedVisitorId);
-      if (!v) return;
-      const id = 'L' + (leads.length + 1);
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      leads.unshift({
-        id,
-        name: v.label.split('·')[0].trim(),
-        phone: v.whatsapp !== 'Not captured yet' ? v.whatsapp : '+92 300 9912045',
-        country: v.country,
-        target: `${v.country} (Website Lead)`,
-        qualification: 'From Website Widget',
-        docsSummary: 'Pending',
-        processStarted: false,
-        condition: 'interested',
-        aiAuto: true,
-        lastTime: now,
-        instruction: CONDITION_META.interested.defaultInstruction,
-        messages: v.messages.map((m) => ({
-          sender: m.sender === 'visitor' ? 'student' : 'zara',
-          text: m.text,
-          time: m.time,
-          status: 'Delivered'
-        }))
-      });
-      selectedLeadId = id;
-      updateFilterCounts();
-      renderLeadList();
-      renderActiveConversation();
-      switchMainTab('inbox');
-      showToast('Website visitor synced into Live WhatsApp Inbox!');
+      const btn = document.getElementById('visitor-send-btn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/whatsapp/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: selectedVisitorId, text })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send reply');
+        input.value = '';
+        showToast('Reply delivered to website visitor chat');
+      } catch (err) {
+        showToast(err.message || 'Could not send reply', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function copyWidgetSnippet() {
       const code = document.getElementById('widget-embed-code').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = code;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('Copied unihelpconsultants.com Zara widget script!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast('Copied widget embed code!')).catch(() => {});
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Copied widget embed code!');
+      }
     }
 
-    // Initial Boot
+    // =========================================================
+    // TAB 3: REAL KNOWLEDGE BASE (PERSISTED TO /api/config)
+    // =========================================================
+    function renderKBTable() {
+      const items = Array.isArray(kbConfig?.faqItems) ? kbConfig.faqItems : [];
+      document.getElementById('nav-kb-count').textContent = items.length;
+      const tbody = document.getElementById('kb-table-body');
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 px-4 text-center text-[11px] text-slate-400">
+              No training Q&amp;As added yet. Click <strong>+ Add Q&amp;A Example</strong> or <strong>Import CSV</strong> to train Zara with your real documents.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = items
+        .map(
+          (item, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-emerald-800 whitespace-nowrap">${escapeHtml(item.category || 'General')}</td>
+            <td class="py-2.5 px-3 text-slate-700 max-w-xs">${escapeHtml(item.question)}</td>
+            <td class="py-2.5 px-3 text-slate-800 max-w-md">${escapeHtml(item.answer)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="toggleTrainingRow(${idx})" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                item.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'
+              }">
+                ${item.enabled ? 'Active' : 'Paused'}
+              </button>
+              <button onclick="deleteTrainingRow(${idx})" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function persistFaqItems(nextItems) {
+      try {
+        const res = await fetch('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ faqItems: nextItems })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save Knowledge Base');
+        kbConfig = data;
+        renderKBTable();
+        renderLiveMetrics();
+      } catch (err) {
+        showToast(err.message || 'Save failed', 'error');
+      }
+    }
+
+    function toggleTrainingRow(idx) {
+      const items = [...(kbConfig?.faqItems || [])];
+      if (!items[idx]) return;
+      items[idx] = { ...items[idx], enabled: !items[idx].enabled };
+      persistFaqItems(items).then(() => showToast('Updated Q&A status'));
+    }
+
+    function deleteTrainingRow(idx) {
+      const items = [...(kbConfig?.faqItems || [])];
+      items.splice(idx, 1);
+      persistFaqItems(items).then(() => showToast('Removed Q&A example', 'info'));
+    }
+
+    function openAddTrainingModal() {
+      const modal = document.getElementById('add-kb-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddTrainingModal() {
+      const modal = document.getElementById('add-kb-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveNewTrainingExample() {
+      const category = document.getElementById('kb-category-input').value;
+      const question = document.getElementById('kb-question-input').value.trim();
+      const keywords = document.getElementById('kb-keywords-input').value.trim();
+      const answer = document.getElementById('kb-answer-input').value.trim();
+      if (!question || !answer) {
+        showToast('Question and Approved Reply are required', 'error');
+        return;
+      }
+      const nextItems = [
+        {
+          id: `faq-${Date.now()}`,
+          category,
+          question,
+          keywords: keywords || undefined,
+          answer,
+          enabled: true
+        },
+        ...(kbConfig?.faqItems || [])
+      ];
+      await persistFaqItems(nextItems);
+      document.getElementById('kb-question-input').value = '';
+      document.getElementById('kb-keywords-input').value = '';
+      document.getElementById('kb-answer-input').value = '';
+      closeAddTrainingModal();
+      showToast('Saved Q&A to Zara Knowledge Base');
+    }
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter((r) => r.some((cell) => cell.length > 0));
+    }
+
+    function handleRealCsvUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        const rows = parseCsvRows(text);
+        if (rows.length === 0) {
+          showToast('CSV file is empty', 'error');
+          return;
+        }
+        const firstLower = rows[0].map((c) => c.toLowerCase());
+        const hasHeader = firstLower.some((c) => c.includes('question') || c.includes('answer'));
+        const dataRows = hasHeader ? rows.slice(1) : rows;
+        const imported = [];
+        for (let i = 0; i < dataRows.length; i++) {
+          const cols = dataRows[i];
+          let category = 'General';
+          let question = '';
+          let answer = '';
+          let keywords = '';
+          if (cols.length >= 3) {
+            category = cols[0] || 'General';
+            question = cols[1] || '';
+            answer = cols[2] || '';
+            keywords = cols[3] || '';
+          } else if (cols.length === 2) {
+            question = cols[0] || '';
+            answer = cols[1] || '';
+          }
+          if (question && answer) {
+            imported.push({
+              id: `csv-${Date.now()}-${i}`,
+              category,
+              question,
+              answer,
+              keywords: keywords || undefined,
+              enabled: true
+            });
+          }
+        }
+        event.target.value = '';
+        if (imported.length === 0) {
+          showToast('No valid Question/Answer rows found in CSV', 'error');
+          return;
+        }
+        const merged = [...imported, ...(kbConfig?.faqItems || [])];
+        await persistFaqItems(merged);
+        showToast(`Imported ${imported.length} real Q&A rows into Zara`);
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // TAB 4: REAL AUTOMATION RULES
+    // =========================================================
+    function toggleNewRuleForm() {
+      document.getElementById('new-rule-form')?.classList.toggle('hidden');
+    }
+
+    async function saveNewAutomationRule() {
+      const title = document.getElementById('rule-title-input').value.trim();
+      const conditionKey = document.getElementById('rule-condition-select').value;
+      const country = document.getElementById('rule-country-select').value;
+      const waitHours = Number(document.getElementById('rule-wait-input').value) || 24;
+      const maxSends = Number(document.getElementById('rule-max-input').value) || 3;
+      const prompt = document.getElementById('rule-prompt-input').value.trim();
+
+      if (!title) {
+        showToast('Enter a rule name first', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/automation-rules', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, conditionKey, country, waitHours, maxSends, prompt, enabled: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save rule');
+        automationRules = data.rules || [];
+        document.getElementById('rule-title-input').value = '';
+        document.getElementById('rule-prompt-input').value = '';
+        toggleNewRuleForm();
+        renderAutomationCards();
+        showToast(`Saved rule "${title}"`);
+      } catch (err) {
+        showToast(err.message || 'Save failed', 'error');
+      }
+    }
+
+    function renderAutomationCards() {
+      document.getElementById('nav-rules-count').textContent = automationRules.length;
+      const grid = document.getElementById('automation-cards-grid');
+
+      if (automationRules.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-8 text-center text-[11px] text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            No follow-up rules configured yet. Click <strong>+ Create New Rule</strong> above to add one.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = automationRules
+        .map((rule) => {
+          const condLabel = CONDITION_META[rule.conditionKey]?.label || rule.conditionKey;
+          return `
+            <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2.5 bg-slate-50/50">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(rule.title)}</span>
+                  <div class="flex items-center gap-1">
+                    <button onclick="toggleRule('${escapeHtml(rule.id)}', ${!rule.enabled})" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      rule.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                    }">
+                      ${rule.enabled ? 'Active' : 'Off'}
+                    </button>
+                    <button onclick="deleteRule('${escapeHtml(rule.id)}')" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <div class="text-[10px] font-semibold text-amber-800 mt-1">
+                  ${escapeHtml(condLabel)} (${escapeHtml(rule.country)}) · Wait ${escapeHtml(rule.waitHours)}h · Max ${escapeHtml(rule.maxSends)} sends
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(rule.prompt || 'Uses default stage follow-up guidance.')}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-200/70 flex justify-between items-center text-[10px] text-slate-500">
+                <span>Channel: WhatsApp Cloud</span>
+                <span class="text-emerald-700 font-medium">Saved on Server</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function toggleRule(id, nextEnabled) {
+      try {
+        const res = await fetch(`/api/automation-rules/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: nextEnabled })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not update rule');
+        automationRules = data.rules || [];
+        renderAutomationCards();
+      } catch (err) {
+        showToast(err.message || 'Update failed', 'error');
+      }
+    }
+
+    async function deleteRule(id) {
+      try {
+        const res = await fetch(`/api/automation-rules/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not delete rule');
+        automationRules = data.rules || [];
+        renderAutomationCards();
+        showToast('Rule deleted', 'info');
+      } catch (err) {
+        showToast(err.message || 'Delete failed', 'error');
+      }
+    }
+
+    // =========================================================
+    // TAB 5: REAL WHATSAPP CLOUD & STORE METRICS
+    // =========================================================
+    function renderLiveMetrics() {
+      const waCount = getWhatsAppLeads().length;
+      const webCount = getWebsiteVisitors().length;
+      const msgCount = allConversations.reduce((sum, c) => sum + ((c.messages && c.messages.length) || 0), 0);
+      const activeKb = (kbConfig?.faqItems || []).filter((i) => i.enabled).length;
+
+      document.getElementById('stat-wa-count').textContent = String(waCount);
+      document.getElementById('stat-web-count').textContent = String(webCount);
+      document.getElementById('stat-msg-count').textContent = String(msgCount);
+      document.getElementById('stat-kb-count').textContent = String(activeKb);
+    }
+
+    function renderWhatsAppStatus() {
+      if (!waStatus) return;
+      const v = waStatus.lastVerification;
+      const badge = document.getElementById('wa-status-badge');
+      const headerStatus = document.getElementById('header-live-status');
+      const mobileSub = document.getElementById('mobile-status-subtitle');
+      const errEl = document.getElementById('wa-verify-error');
+
+      if (v?.connected) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[10px]';
+        badge.textContent = 'Connected';
+        headerStatus.innerHTML = `<span class="inline-flex items-center gap-1 text-emerald-700 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Connected · ${escapeHtml(v.displayPhoneNumber || v.verifiedName || 'WhatsApp Live')}</span>`;
+        if (mobileSub) mobileSub.textContent = `Uni Help · ${v.displayPhoneNumber || 'Connected'}`;
+        errEl.classList.add('hidden');
+      } else if (v?.error) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold text-[10px]';
+        badge.textContent = 'Attention Needed';
+        headerStatus.innerHTML = `<span class="text-rose-700 font-medium">WhatsApp connection error</span>`;
+        if (mobileSub) mobileSub.textContent = 'Uni Help · Check WhatsApp Sync';
+        errEl.textContent = v.error;
+        errEl.classList.remove('hidden');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[10px]';
+        badge.textContent = waStatus.configured ? 'Configured (Unverified)' : 'Setup Incomplete';
+        headerStatus.textContent = waStatus.configured ? 'Configured — click Verify Live in WhatsApp tab' : 'WhatsApp env setup pending';
+        errEl.classList.add('hidden');
+      }
+
+      document.getElementById('wa-verified-name').textContent = v?.verifiedName || '—';
+      document.getElementById('wa-display-number').textContent = v?.displayPhoneNumber || '—';
+      document.getElementById('wa-phone-id').textContent = waStatus.activePhoneNumberId || 'Not set';
+      document.getElementById('wa-quality-graph').textContent = `${v?.qualityRating || '—'} · ${waStatus.graphApiVersion || '—'}`;
+      document.getElementById('wa-webhook-url').textContent = `${window.location.origin}${waStatus.webhookPath || '/api/whatsapp/webhook'}`;
+      document.getElementById('wa-gemini-status').textContent = waStatus.hasGeminiKey ? 'Connected (gemini-3.5-flash-lite)' : 'Missing GEMINI_API_KEY';
+
+      if (waStatus.adminNotification) {
+        document.getElementById('admin-alert-enabled').checked = Boolean(waStatus.adminNotification.enabled);
+        document.getElementById('admin-alert-phone').value = waStatus.adminNotification.phone || '';
+      }
+
+      const eventsEl = document.getElementById('webhook-events-list');
+      const events = Array.isArray(waStatus.recentWebhookEvents) ? waStatus.recentWebhookEvents : [];
+      if (events.length === 0) {
+        eventsEl.innerHTML = `<div class="py-4 text-center text-slate-400">No webhook events recorded yet.</div>`;
+      } else {
+        eventsEl.innerHTML = events
+          .map(
+            (ev) => `
+            <div class="py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="font-mono text-[10px] font-semibold text-slate-700">${escapeHtml(ev.method)} ${escapeHtml(ev.status)}</span>
+                <span class="ml-1.5 text-[10.5px] font-medium text-slate-900">${escapeHtml(ev.event)}</span>
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(ev.detail || '')}</p>
+              </div>
+              <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(ev.timestamp || '')}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    // =========================================================
+    // UI HELPERS
+    // =========================================================
+    let fabMenuOpen = false;
+    function toggleFabMenu() {
+      fabMenuOpen = !fabMenuOpen;
+      const menu = document.getElementById('fab-menu');
+      const icon = document.getElementById('fab-icon-plus');
+      if (!menu) return;
+      menu.classList.toggle('hidden', !fabMenuOpen);
+      menu.classList.toggle('flex', fabMenuOpen);
+      if (icon) icon.style.transform = fabMenuOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+    }
+
+    function toggleInstructionsCollapse() {
+      instructionsCollapsed = !instructionsCollapsed;
+      document.getElementById('instructions-body')?.classList.toggle('hidden', instructionsCollapsed);
+      const btn = document.getElementById('collapse-instr-btn');
+      if (btn) btn.textContent = instructionsCollapsed ? 'Show ▼' : 'Hide ▲';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-label').textContent = soundEnabled ? 'Sound On' : 'Muted';
+      showToast(soundEnabled ? 'Notification sound enabled' : 'Notifications muted', 'info');
+    }
+
+    // =========================================================
+    // BOOT
+    // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
-      updateFilterCounts();
+      document.getElementById('header-host').textContent = window.location.host;
+      document.getElementById('widget-embed-code').textContent =
+        `<script src="${window.location.origin}/widget.js" data-brand="Uni Help Consultants" data-agent="Zara" async></` + `script>`;
+
       renderLeadList();
       renderActiveConversation();
       renderVisitorList();
       renderActiveVisitorChat();
       renderKBTable();
       renderAutomationCards();
+
+      refreshLiveStore();
+      loadKbConfig();
+      loadAutomationRules();
+      loadWhatsAppStatus();
+      connectRealtimeStream();
     });
   </script>
 </body>
