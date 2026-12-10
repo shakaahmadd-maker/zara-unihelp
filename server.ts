@@ -2285,12 +2285,217 @@ app.use(
   })
 );
 
+// Prevent browsers and proxies from caching dynamic API responses
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
+
 // Lightweight healthcheck endpoint for Dokploy / Docker / load balancers
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     uptimeSeconds: Math.round(process.uptime()),
     dataDir: DATA_DIR,
+  });
+});
+
+// Full Studio Backup Export (conversations, Knowledge Base Q&As, automation rules, alert settings)
+app.get('/api/backup/export', (_req, res) => {
+  const payload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    conversations: Object.values(store.conversations),
+    config: store.config,
+    automationRules: store.automationRules || [],
+    adminNotification: {
+      enabled: store.adminNotification.enabled,
+      phone: store.adminNotification.phone,
+    },
+  };
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="zara-studio-backup-${new Date().toISOString().slice(0, 10)}.json"`
+  );
+  res.send(JSON.stringify(payload, null, 2));
+});
+
+// Full Studio Backup Import / Merge (restores contacts, Q&As, and rules safely without wiping existing chats)
+app.post('/api/backup/import', (req, res) => {
+  const body = (req.body || {}) as {
+    conversations?: unknown;
+    config?: unknown;
+    faqItems?: unknown;
+    automationRules?: unknown;
+    adminNotification?: unknown;
+  };
+
+  let restoredConversations = 0;
+  let restoredFaqs = 0;
+  let restoredRules = 0;
+
+  if (Array.isArray(body.conversations)) {
+    const MAX_RESTORE_CONVS = 2000;
+    for (const rawConv of body.conversations.slice(0, MAX_RESTORE_CONVS)) {
+      if (!rawConv || typeof rawConv !== 'object') continue;
+      const c = rawConv as Partial<LiveConversation>;
+      const rawPhone = typeof c.phone === 'string' ? c.phone.trim() : '';
+      const isWeb = c.channel === 'website' || rawPhone.startsWith('web-');
+      const safeId = isWeb
+        ? rawPhone.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80)
+        : rawPhone.replace(/\D/g, '').slice(0, 18);
+      if (!safeId || safeId === '__proto__' || safeId === 'constructor' || safeId === 'prototype') {
+        continue;
+      }
+      if (!isWeb && !/^\d{8,18}$/.test(safeId)) continue;
+
+      const existing = Object.prototype.hasOwnProperty.call(store.conversations, safeId)
+        ? store.conversations[safeId]
+        : null;
+      const incomingMessages = Array.isArray(c.messages)
+        ? c.messages.slice(-200).filter((m) => m && typeof m === 'object' && typeof m.id === 'string')
+        : [];
+
+      if (existing) {
+        const existingIds = new Set(existing.messages.map((m) => m.id));
+        for (const msg of incomingMessages) {
+          if (!existingIds.has(msg.id)) {
+            existing.messages.push(msg);
+          }
+        }
+        if (typeof c.contactName === 'string' && c.contactName.trim() && (!existing.contactName || existing.contactName === `+${safeId}`)) {
+          existing.contactName = c.contactName.trim().slice(0, 80);
+        }
+        if (typeof c.country === 'string' && c.country.trim() && !existing.country) {
+          existing.country = c.country.trim().slice(0, 60);
+        }
+        if (typeof c.program === 'string' && c.program.trim() && !existing.program) {
+          existing.program = c.program.trim().slice(0, 120);
+        }
+        if (typeof c.condition === 'string' && c.condition.trim() && !existing.condition) {
+          existing.condition = c.condition.trim().slice(0, 60);
+        }
+        if (typeof c.customInstructions === 'string' && c.customInstructions.trim() && !existing.customInstructions) {
+          existing.customInstructions = c.customInstructions.trim().slice(0, 2000);
+        }
+        restoredConversations++;
+      } else {
+        store.conversations[safeId] = {
+          phone: safeId,
+          channel: isWeb ? 'website' : 'whatsapp',
+          contactName:
+            typeof c.contactName === 'string' && c.contactName.trim()
+              ? c.contactName.trim().slice(0, 80)
+              : isWeb
+              ? 'Website Visitor'
+              : `+${safeId}`,
+          lastActiveAt:
+            typeof c.lastActiveAt === 'string' && c.lastActiveAt.trim()
+              ? c.lastActiveAt.trim().slice(0, 40)
+              : new Date().toISOString(),
+          aiPaused: Boolean(c.aiPaused),
+          handoffReason: typeof c.handoffReason === 'string' ? c.handoffReason.slice(0, 200) : null,
+          country: typeof c.country === 'string' && c.country.trim() ? c.country.trim().slice(0, 60) : undefined,
+          program: typeof c.program === 'string' && c.program.trim() ? c.program.trim().slice(0, 120) : undefined,
+          condition: typeof c.condition === 'string' && c.condition.trim() ? c.condition.trim().slice(0, 60) : 'process_not_started',
+          docsSummary: typeof c.docsSummary === 'string' ? c.docsSummary.trim().slice(0, 120) : undefined,
+          customInstructions:
+            typeof c.customInstructions === 'string' && c.customInstructions.trim()
+              ? c.customInstructions.trim().slice(0, 2000)
+              : undefined,
+          customInstructionsUpdatedAt:
+            typeof c.customInstructionsUpdatedAt === 'string'
+              ? c.customInstructionsUpdatedAt.slice(0, 40)
+              : undefined,
+          visitorEmail: typeof c.visitorEmail === 'string' ? c.visitorEmail.trim().slice(0, 120) : undefined,
+          visitorPhone: typeof c.visitorPhone === 'string' ? c.visitorPhone.trim().slice(0, 30) : undefined,
+          pageUrl: typeof c.pageUrl === 'string' ? c.pageUrl.trim().slice(0, 300) : undefined,
+          leadProfile:
+            c.leadProfile && typeof c.leadProfile === 'object'
+              ? c.leadProfile
+              : {
+                  subject: null,
+                  academicLevel: null,
+                  goalTimeline: null,
+                  language: 'English',
+                  qualificationComplete: false,
+                },
+          messages: incomingMessages,
+        };
+        restoredConversations++;
+      }
+    }
+  }
+
+  const incomingFaqs = Array.isArray(body.faqItems)
+    ? body.faqItems
+    : body.config && typeof body.config === 'object' && Array.isArray((body.config as Partial<KnowledgeBaseConfig>).faqItems)
+    ? (body.config as Partial<KnowledgeBaseConfig>).faqItems
+    : null;
+
+  if (incomingFaqs) {
+    const sanitized = sanitizeFaqItems(incomingFaqs);
+    const existingQs = new Set((store.config.faqItems || []).map((f) => f.question.toLowerCase()));
+    const toAdd = sanitized.filter((f) => !existingQs.has(f.question.toLowerCase()));
+    if (toAdd.length > 0) {
+      store.config.faqItems = [...toAdd, ...(store.config.faqItems || [])].slice(0, 200);
+      restoredFaqs = toAdd.length;
+    }
+  }
+
+  if (Array.isArray(body.automationRules)) {
+    const existingRuleIds = new Set((store.automationRules || []).map((r) => r.id));
+    const existingTitles = new Set((store.automationRules || []).map((r) => r.title.toLowerCase()));
+    const nextRules = [...(store.automationRules || [])];
+    for (const rawRule of body.automationRules.slice(0, 50)) {
+      if (!rawRule || typeof rawRule !== 'object') continue;
+      const r = rawRule as Partial<AutomationRule>;
+      const title = typeof r.title === 'string' ? r.title.trim().slice(0, 120) : '';
+      if (!title) continue;
+      const id = typeof r.id === 'string' && r.id.trim() ? r.id.trim().slice(0, 80) : `rule-${Date.now()}-${restoredRules}`;
+      if (existingRuleIds.has(id) || existingTitles.has(title.toLowerCase())) continue;
+      nextRules.push({
+        id,
+        title,
+        conditionKey: typeof r.conditionKey === 'string' ? r.conditionKey.trim().slice(0, 60) : 'idle_in_chat',
+        country: typeof r.country === 'string' && r.country.trim() ? r.country.trim().slice(0, 60) : 'All Countries',
+        waitHours: Math.max(1, Math.min(168, Number(r.waitHours) || 24)),
+        maxSends: Math.max(1, Math.min(10, Number(r.maxSends) || 3)),
+        prompt: typeof r.prompt === 'string' ? r.prompt.trim().slice(0, 1500) : '',
+        enabled: typeof r.enabled === 'boolean' ? r.enabled : true,
+        createdAt: typeof r.createdAt === 'string' ? r.createdAt.slice(0, 40) : new Date().toISOString(),
+      });
+      existingRuleIds.add(id);
+      existingTitles.add(title.toLowerCase());
+      restoredRules++;
+    }
+    store.automationRules = nextRules.slice(0, 50);
+  }
+
+  if (body.adminNotification && typeof body.adminNotification === 'object') {
+    const adm = body.adminNotification as { enabled?: unknown; phone?: unknown };
+    if (typeof adm.enabled === 'boolean') store.adminNotification.enabled = adm.enabled;
+    if (typeof adm.phone === 'string') {
+      const digits = adm.phone.replace(/\D/g, '').slice(0, 18);
+      if (digits.length >= 8) store.adminNotification.phone = digits;
+    }
+  }
+
+  persistStore();
+  broadcastSnapshot();
+  res.json({
+    ok: true,
+    restoredConversations,
+    restoredFaqs,
+    restoredRules,
+    conversations: Object.values(store.conversations).sort((a, b) =>
+      b.lastActiveAt.localeCompare(a.lastActiveAt)
+    ),
+    config: store.config,
+    rules: store.automationRules || [],
   });
 });
 
@@ -4493,8 +4698,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html') || filePath.endsWith('sw.js') || filePath.endsWith('registerSW.js')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

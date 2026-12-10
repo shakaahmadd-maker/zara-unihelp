@@ -130,7 +130,7 @@
           <span>⚡ Bulk (<span id="batch-count-badge">0</span>)</span>
         </button>
 
-        <button onclick="openBulkContactsModal()" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-700/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold transition">
+        <button onclick="openBulkContactsModal()" class="flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-700/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold transition">
           <span>📥 Bulk Add</span>
         </button>
 
@@ -140,6 +140,25 @@
       </div>
     </div>
   </header>
+
+  <!-- One-click Auto-Recovery Banner (shown only if server restarted empty while browser has a saved backup) -->
+  <div id="recovery-banner" class="hidden max-w-[1600px] w-full mx-auto px-2.5 sm:px-4 lg:px-5 pt-2">
+    <div class="bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-950 shadow-xs">
+      <div class="min-w-0">
+        <strong class="font-bold">Previous Studio data found in browser backup:</strong>
+        <span id="recovery-banner-summary" class="ml-1"></span>
+        <span class="block text-[10px] text-amber-800 mt-0.5">To keep data permanently across Dokploy redeploys, attach a Persistent Volume at <code class="bg-amber-100 px-1 rounded">/app/data</code> in Dokploy → Advanced → Mounts.</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="recovery-restore-btn" onclick="restoreFromLocalBackup()" class="px-3 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10.5px] font-semibold transition">
+          Restore Data Now
+        </button>
+        <button onclick="dismissRecoveryBanner()" class="px-2 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-[10px] font-semibold transition">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Sub-header breadcrumb -->
   <div class="hidden lg:flex max-w-[1600px] w-full mx-auto px-4 lg:px-5 pt-2 pb-0.5 flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
@@ -725,6 +744,27 @@
       </div>
     </div>
 
+    <!-- Data Persistence & Full Studio Backup -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-3 text-[11px]">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-xs font-bold text-slate-900">Data Persistence &amp; Full Backup</h3>
+          <p class="text-[10.5px] text-slate-500 mt-0.5">
+            In Dokploy, add a persistent Volume Mount at <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-800">/app/data</code> (Advanced → Mounts) so redeploys never erase contacts, chats, or Q&amp;As.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/api/backup/export" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[10.5px] font-semibold transition">
+            ⬇️ Download Backup (.json)
+          </a>
+          <label class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10.5px] font-semibold cursor-pointer transition">
+            <span>⬆️ Restore Backup (.json)</span>
+            <input id="backup-restore-file" type="file" accept=".json,application/json" onchange="handleBackupFileRestore(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
     <!-- Real Recent Webhook Events -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs space-y-2.5 text-[11px]">
       <div class="flex items-center justify-between">
@@ -1302,6 +1342,7 @@
       renderVisitorList();
       renderActiveVisitorChat();
       renderLiveMetrics();
+      saveLocalBackupSnapshot();
     }
 
     function upsertConversation(conv) {
@@ -1318,7 +1359,7 @@
 
     async function refreshLiveStore(showFeedback = false) {
       try {
-        const res = await fetch('/api/whatsapp/conversations');
+        const res = await fetch('/api/whatsapp/conversations', { cache: 'no-store' });
         if (!res.ok) throw new Error('Failed to load conversations');
         const data = await res.json();
         applyConversationSnapshot(data.conversations || []);
@@ -1354,7 +1395,7 @@
 
     async function loadKbConfig() {
       try {
-        const res = await fetch('/api/config');
+        const res = await fetch('/api/config', { cache: 'no-store' });
         if (!res.ok) return;
         kbConfig = await res.json();
         if (kbConfig.businessName) {
@@ -1365,22 +1406,24 @@
         }
         renderKBTable();
         renderLiveMetrics();
+        saveLocalBackupSnapshot();
       } catch (_) {}
     }
 
     async function loadAutomationRules() {
       try {
-        const res = await fetch('/api/automation-rules');
+        const res = await fetch('/api/automation-rules', { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         automationRules = Array.isArray(data.rules) ? data.rules : [];
         renderAutomationCards();
+        saveLocalBackupSnapshot();
       } catch (_) {}
     }
 
     async function loadWhatsAppStatus() {
       try {
-        const res = await fetch('/api/whatsapp/status');
+        const res = await fetch('/api/whatsapp/status', { cache: 'no-store' });
         if (!res.ok) return;
         waStatus = await res.json();
         renderWhatsAppStatus();
@@ -3134,9 +3177,179 @@
     }
 
     // =========================================================
+    // LOCAL AUTO-BACKUP & SERVER BACKUP/RESTORE
+    // =========================================================
+    const LOCAL_BACKUP_KEY = 'zara_studio_backup_v1';
+    let recoveryDismissed = false;
+
+    function getLocalBackupSnapshot() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLocalBackupSnapshot() {
+      try {
+        const convCount = Array.isArray(allConversations) ? allConversations.length : 0;
+        const faqCount = Array.isArray(kbConfig?.faqItems) ? kbConfig.faqItems.length : 0;
+        const ruleCount = Array.isArray(automationRules) ? automationRules.length : 0;
+        // Only overwrite the browser safety backup when the server actually has non-empty data
+        if (convCount === 0 && faqCount === 0 && ruleCount === 0) return;
+        const existing = getLocalBackupSnapshot();
+        const payload = {
+          savedAt: new Date().toISOString(),
+          conversations: convCount > 0 ? allConversations : (existing?.conversations || []),
+          faqItems: faqCount > 0 ? kbConfig.faqItems : (existing?.faqItems || []),
+          automationRules: ruleCount > 0 ? automationRules : (existing?.automationRules || [])
+        };
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(payload));
+        const banner = document.getElementById('recovery-banner');
+        if (banner && convCount > 0) banner.classList.add('hidden');
+      } catch (_) {}
+    }
+
+    function checkAutoRecoveryBanner() {
+      if (recoveryDismissed) return;
+      const banner = document.getElementById('recovery-banner');
+      const summaryEl = document.getElementById('recovery-banner-summary');
+      if (!banner || !summaryEl) return;
+
+      const backup = getLocalBackupSnapshot();
+      if (!backup) return;
+
+      const backupConvs = Array.isArray(backup.conversations) ? backup.conversations.length : 0;
+      const backupFaqs = Array.isArray(backup.faqItems) ? backup.faqItems.length : 0;
+      const backupRules = Array.isArray(backup.automationRules) ? backup.automationRules.length : 0;
+      if (backupConvs === 0 && backupFaqs === 0 && backupRules === 0) return;
+
+      const serverConvs = Array.isArray(allConversations) ? allConversations.length : 0;
+      const serverFaqs = Array.isArray(kbConfig?.faqItems) ? kbConfig.faqItems.length : 0;
+      const serverRules = Array.isArray(automationRules) ? automationRules.length : 0;
+
+      const missingConvs = backupConvs > 0 && serverConvs === 0;
+      const missingFaqs = backupFaqs > 0 && serverFaqs === 0;
+      const missingRules = backupRules > 0 && serverRules === 0;
+
+      if (missingConvs || missingFaqs || missingRules) {
+        const parts = [];
+        if (backupConvs > 0) parts.push(`${backupConvs} contact${backupConvs === 1 ? '' : 's'}`);
+        if (backupFaqs > 0) parts.push(`${backupFaqs} Q&A${backupFaqs === 1 ? '' : 's'}`);
+        if (backupRules > 0) parts.push(`${backupRules} rule${backupRules === 1 ? '' : 's'}`);
+        summaryEl.textContent = `${parts.join(', ')} saved locally on this browser.`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function dismissRecoveryBanner() {
+      recoveryDismissed = true;
+      document.getElementById('recovery-banner')?.classList.add('hidden');
+    }
+
+    async function postBackupRestorePayload(payload, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Restoring...';
+      }
+      try {
+        const res = await fetch('/api/backup/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Restore failed');
+        if (Array.isArray(data.conversations)) applyConversationSnapshot(data.conversations);
+        if (data.config) {
+          kbConfig = data.config;
+          renderKBTable();
+          renderLiveMetrics();
+        }
+        if (Array.isArray(data.rules)) {
+          automationRules = data.rules;
+          renderAutomationCards();
+        }
+        document.getElementById('recovery-banner')?.classList.add('hidden');
+        const parts = [];
+        if (data.restoredConversations > 0) parts.push(`${data.restoredConversations} contacts`);
+        if (data.restoredFaqs > 0) parts.push(`${data.restoredFaqs} Q&As`);
+        if (data.restoredRules > 0) parts.push(`${data.restoredRules} rules`);
+        showToast(`Restored ${parts.join(', ') || 'backup'} to server`);
+      } catch (err) {
+        showToast(err.message || 'Could not restore backup', 'error');
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Restore Data Now';
+        }
+      }
+    }
+
+    async function restoreFromLocalBackup() {
+      const backup = getLocalBackupSnapshot();
+      if (!backup) {
+        showToast('No local browser backup found', 'error');
+        return;
+      }
+      await postBackupRestorePayload(backup, document.getElementById('recovery-restore-btn'));
+    }
+
+    function handleBackupFileRestore(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('Backup file must be smaller than 15 MB', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(typeof reader.result === 'string' ? reader.result : '{}');
+          await postBackupRestorePayload(parsed, null);
+        } catch (_) {
+          showToast('Invalid JSON backup file', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Clear any stale legacy Workbox PWA Service Worker caches so deploys show up immediately
+    async function clearLegacyServiceWorkerCaches() {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            const url = reg.active?.scriptURL || reg.installing?.scriptURL || reg.waiting?.scriptURL || '';
+            if (url.endsWith('/sw.js') || url.includes('workbox')) {
+              await reg.unregister();
+            }
+          }
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          for (const key of keys) {
+            if (key.includes('workbox') || key.includes('precache')) {
+              await caches.delete(key);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================
     // BOOT
     // =========================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+      clearLegacyServiceWorkerCaches();
+
       document.getElementById('header-host').textContent = window.location.host;
       document.getElementById('widget-embed-code').textContent =
         `<script src="${window.location.origin}/widget.js" data-brand="Uni Help Consultants" data-agent="Zara" async></` + `script>`;
@@ -3148,10 +3361,13 @@
       renderKBTable();
       renderAutomationCards();
 
-      refreshLiveStore();
-      loadKbConfig();
-      loadAutomationRules();
-      loadWhatsAppStatus();
+      await Promise.all([
+        refreshLiveStore(),
+        loadKbConfig(),
+        loadAutomationRules(),
+        loadWhatsAppStatus()
+      ]);
+      checkAutoRecoveryBanner();
       connectRealtimeStream();
 
       // Background polling fallback in case a reverse proxy interrupts SSE
