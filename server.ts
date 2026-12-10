@@ -3047,6 +3047,168 @@ app.post('/api/whatsapp/conversations', (req, res) => {
   res.status(201).json({ conversation: conv, existed: false });
 });
 
+// Bulk import or update multiple real WhatsApp student lead contacts in one request
+app.post('/api/whatsapp/conversations/bulk', (req, res) => {
+  const body = (req.body || {}) as {
+    contacts?: unknown;
+    defaultCountry?: unknown;
+    defaultCondition?: unknown;
+    defaultCountryCode?: unknown;
+  };
+
+  if (!Array.isArray(body.contacts) || body.contacts.length === 0) {
+    res.status(400).json({ error: 'Provide at least one contact to import.' });
+    return;
+  }
+
+  const MAX_BULK_CONTACTS = 500;
+  if (body.contacts.length > MAX_BULK_CONTACTS) {
+    res.status(400).json({ error: `You can import up to ${MAX_BULK_CONTACTS} contacts at a time.` });
+    return;
+  }
+
+  const ALLOWED_CONDITIONS = new Set([
+    'process_started',
+    'process_not_started',
+    'idle_in_chat',
+    'interested',
+    'other_countries',
+    'docs_sent',
+    'pending_docs',
+    'budget_issue',
+    'german_track',
+  ]);
+
+  const defaultCountry =
+    typeof body.defaultCountry === 'string' && body.defaultCountry.trim() && body.defaultCountry.trim() !== 'none'
+      ? body.defaultCountry.trim().slice(0, 60)
+      : undefined;
+  const rawDefaultCond =
+    typeof body.defaultCondition === 'string' ? body.defaultCondition.trim().slice(0, 60) : '';
+  const defaultCondition = ALLOWED_CONDITIONS.has(rawDefaultCond) ? rawDefaultCond : 'process_not_started';
+  const defaultCountryCode =
+    typeof body.defaultCountryCode === 'string'
+      ? body.defaultCountryCode.replace(/\D/g, '').slice(0, 4)
+      : '';
+
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+  const importedPhones: string[] = [];
+  const seenInBatch = new Set<string>();
+  const nowIso = new Date().toISOString();
+
+  for (const item of body.contacts) {
+    if (!item || typeof item !== 'object') {
+      skipped++;
+      continue;
+    }
+    const row = item as Record<string, unknown>;
+    let digits = typeof row.phone === 'string' ? row.phone.replace(/\D/g, '') : '';
+    if (digits.startsWith('00') && digits.length > 10) {
+      digits = digits.slice(2);
+    } else if (digits.startsWith('0') && defaultCountryCode) {
+      digits = `${defaultCountryCode}${digits.replace(/^0+/, '')}`;
+    } else if (defaultCountryCode && digits.length >= 7 && digits.length <= 10 && !digits.startsWith(defaultCountryCode)) {
+      digits = `${defaultCountryCode}${digits}`;
+    }
+
+    if (!/^\d{8,18}$/.test(digits)) {
+      skipped++;
+      continue;
+    }
+    if (seenInBatch.has(digits)) {
+      continue;
+    }
+    seenInBatch.add(digits);
+
+    const contactName =
+      typeof row.name === 'string' && row.name.trim()
+        ? row.name.trim().slice(0, 80)
+        : `+${digits}`;
+    const country =
+      typeof row.country === 'string' && row.country.trim()
+        ? row.country.trim().slice(0, 60)
+        : defaultCountry;
+    const program =
+      typeof row.program === 'string' && row.program.trim()
+        ? row.program.trim().slice(0, 120)
+        : undefined;
+    const rawCond = typeof row.condition === 'string' ? row.condition.trim().slice(0, 60) : '';
+    const condition = ALLOWED_CONDITIONS.has(rawCond) ? rawCond : defaultCondition;
+    const customInstructions =
+      typeof row.customInstructions === 'string' && row.customInstructions.trim()
+        ? row.customInstructions.trim().slice(0, 2000)
+        : undefined;
+
+    const hasExisting = Object.prototype.hasOwnProperty.call(store.conversations, digits);
+    if (hasExisting) {
+      const existing = store.conversations[digits];
+      if (contactName && contactName !== `+${digits}` && (!existing.contactName || existing.contactName === `+${digits}`)) {
+        existing.contactName = contactName;
+      }
+      if (country && !existing.country) existing.country = country;
+      if (program && !existing.program) existing.program = program;
+      if (rawCond && ALLOWED_CONDITIONS.has(rawCond)) existing.condition = rawCond;
+      if (customInstructions && !existing.customInstructions) {
+        existing.customInstructions = customInstructions;
+        existing.customInstructionsUpdatedAt = formatTimestamp();
+      }
+      existing.lastActiveAt = nowIso;
+      updated++;
+      importedPhones.push(digits);
+    } else {
+      store.conversations[digits] = {
+        phone: digits,
+        channel: 'whatsapp',
+        contactName,
+        lastActiveAt: nowIso,
+        aiPaused: false,
+        handoffReason: null,
+        country,
+        program,
+        condition,
+        docsSummary: condition === 'docs_sent' ? 'Documents Sent' : undefined,
+        customInstructions,
+        customInstructionsUpdatedAt: customInstructions ? formatTimestamp() : undefined,
+        leadProfile: {
+          subject: program || country || null,
+          academicLevel: null,
+          goalTimeline: null,
+          language: 'English',
+          qualificationComplete: false,
+        },
+        messages: [],
+      };
+      created++;
+      importedPhones.push(digits);
+    }
+  }
+
+  if (created === 0 && updated === 0) {
+    res.status(400).json({
+      error: 'No valid WhatsApp numbers found. Include country code (e.g., +92 300 1234567) or set a Default Country Code.',
+      created,
+      updated,
+      skipped,
+    });
+    return;
+  }
+
+  persistStore();
+  broadcastSnapshot();
+  res.status(201).json({
+    created,
+    updated,
+    skipped,
+    totalImported: created + updated,
+    importedPhones,
+    conversations: Object.values(store.conversations).sort((a, b) =>
+      b.lastActiveAt.localeCompare(a.lastActiveAt)
+    ),
+  });
+});
+
 // Update stage / condition / country / program metadata for a real conversation
 app.put('/api/whatsapp/conversations/:phone/stage', (req, res) => {
   const conv = findConversationById(req.params.phone);

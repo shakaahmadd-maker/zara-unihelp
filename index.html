@@ -67,6 +67,9 @@
       <button onclick="toggleFabMenu(); openNewLeadModal();" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-semibold transition whitespace-nowrap">
         <span>+ Lead</span>
       </button>
+      <button onclick="toggleFabMenu(); openBulkContactsModal();" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-700 hover:bg-sky-600 text-white text-[10px] font-semibold transition whitespace-nowrap">
+        <span>📥 Bulk Add</span>
+      </button>
     </div>
 
     <button
@@ -125,6 +128,10 @@
 
         <button onclick="openBatchModal()" class="flex items-center gap-1 px-2 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-semibold shadow-xs transition">
           <span>⚡ Bulk (<span id="batch-count-badge">0</span>)</span>
+        </button>
+
+        <button onclick="openBulkContactsModal()" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-700/30 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold transition">
+          <span>📥 Bulk Add</span>
         </button>
 
         <button onclick="openNewLeadModal()" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-semibold shadow-xs transition">
@@ -232,11 +239,14 @@
         </div>
 
         <div class="flex items-center gap-1.5">
+          <button onclick="openBulkContactsModal()" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold transition">
+            📥 Bulk Add Contacts
+          </button>
           <button onclick="refreshLiveStore(true)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold transition">
             ↻ Refresh
           </button>
           <a href="/api/clients/export.csv?channel=whatsapp" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold transition">
-            📥 Export CSV
+            📤 Export CSV
           </a>
         </div>
       </div>
@@ -773,9 +783,139 @@
           </select>
         </div>
       </div>
-      <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-        <button onclick="closeNewLeadModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium">Cancel</button>
-        <button onclick="createNewLead()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold">Add &amp; Open Thread</button>
+      <div class="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button onclick="closeNewLeadModal(); openBulkContactsModal();" class="text-[10.5px] font-semibold text-emerald-800 hover:underline">
+          Need to add many? Bulk Add →
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeNewLeadModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium">Cancel</button>
+          <button onclick="createNewLead()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold">Add &amp; Open Thread</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- BULK ADD CONTACTS MODAL                                   -->
+  <!-- ========================================================= -->
+  <div id="bulk-contacts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col">
+      <div class="px-4 py-3 bg-emerald-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-xs sm:text-sm">📥 Bulk Add WhatsApp Contacts</h3>
+          <p class="text-[10px] text-emerald-100 mt-0.5">
+            Upload a CSV file or paste multiple contacts (up to 500 at once) to add them straight to Zara Studio
+          </p>
+        </div>
+        <button onclick="closeBulkContactsModal()" class="text-emerald-200 hover:text-white font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 text-[11px] overflow-y-auto flex-1">
+        <!-- Upload / Sample Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10.5px] font-semibold cursor-pointer transition">
+              <span>📂 Upload CSV / TXT File</span>
+              <input id="bulk-contacts-file" type="file" accept=".csv,.txt,text/csv,text/plain" onchange="handleBulkContactsFile(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="downloadSampleContactsCsv()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[10.5px] font-semibold transition">
+              📄 Sample CSV
+            </button>
+          </div>
+          <span id="bulk-file-label" class="text-[10px] text-slate-500">Supports CSV, Excel paste, or one number per line</span>
+        </div>
+
+        <!-- Default Settings Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Default Country Code</label>
+            <input
+              id="bulk-default-code"
+              type="text"
+              value="92"
+              oninput="updateBulkContactsPreview()"
+              placeholder="e.g., 92 (optional)"
+              class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono text-[11px]"
+            />
+            <span class="text-[9.5px] text-slate-400">Converts local 03xx... → 923xx...</span>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Default Target Country</label>
+            <select id="bulk-default-country" onchange="updateBulkContactsPreview()" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+              <option value="none">Leave Blank (if not in row)</option>
+              <option value="Germany">Germany</option>
+              <option value="UK">United Kingdom (UK)</option>
+              <option value="Australia">Australia</option>
+              <option value="Canada">Canada</option>
+              <option value="Europe">Europe</option>
+              <option value="Other">Other Countries</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Default Initial Stage</label>
+            <select id="bulk-default-condition" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+              <option value="process_not_started">Process Not Started</option>
+              <option value="interested">Interested</option>
+              <option value="idle_in_chat">In Chat / Doing Nothing</option>
+              <option value="other_countries">Looking for Other Countries</option>
+              <option value="process_started">Process Started</option>
+              <option value="budget_issue">Budget Issues</option>
+              <option value="pending_docs">Pending Documents</option>
+              <option value="docs_sent">Sent Documents</option>
+              <option value="german_track">German A1–B2 Track</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Paste Textarea -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">Paste Contacts (one per line)</label>
+            <button type="button" onclick="clearBulkContactsInput()" class="text-[10px] text-slate-500 hover:text-rose-700 font-semibold">Clear</button>
+          </div>
+          <textarea
+            id="bulk-contacts-input"
+            rows="6"
+            oninput="updateBulkContactsPreview()"
+            placeholder="Name, Phone, Country, Program (or paste directly from Excel / Google Sheets, or phone numbers only)&#10;Ali Raza, +92 300 1234567, Germany, MS Data Science&#10;Sara Khan, 03219876543, UK, MSc Management&#10;+92 333 5551234"
+            class="w-full p-2.5 border border-slate-200 rounded-xl font-mono text-[10.5px] bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-700 resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Live Parsed Summary & Preview Table -->
+        <div id="bulk-preview-section" class="hidden space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+            <span id="bulk-valid-pill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 valid ready</span>
+            <span id="bulk-dup-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0 duplicates merged</span>
+            <span id="bulk-invalid-pill" class="hidden px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0 invalid skipped</span>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-[10.5px]">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[9.5px]">
+                <tr>
+                  <th class="py-1.5 px-2.5">Name</th>
+                  <th class="py-1.5 px-2.5">WhatsApp Number</th>
+                  <th class="py-1.5 px-2.5">Country</th>
+                  <th class="py-1.5 px-2.5">Program</th>
+                </tr>
+              </thead>
+              <tbody id="bulk-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <p id="bulk-preview-more" class="hidden text-[10px] text-slate-500 text-right"></p>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <span class="text-[10px] text-slate-500">Existing phone numbers are preserved &amp; updated without losing chat history</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="closeBulkContactsModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-medium text-slate-700">
+            Cancel
+          </button>
+          <button id="bulk-import-submit-btn" onclick="submitBulkContactsImport()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 text-white text-[11px] font-semibold transition">
+            Import Contacts
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2099,6 +2239,315 @@
         showToast(`Saved ${data.conversation.contactName} to Zara Studio`);
       } catch (err) {
         showToast(err.message || 'Could not create lead', 'error');
+      }
+    }
+
+    // =========================================================
+    // BULK ADD CONTACTS MODAL & SMART PARSER
+    // =========================================================
+    let parsedBulkContacts = [];
+
+    function openBulkContactsModal() {
+      const modal = document.getElementById('bulk-contacts-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBulkContactsPreview();
+    }
+
+    function closeBulkContactsModal() {
+      const modal = document.getElementById('bulk-contacts-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearBulkContactsInput() {
+      document.getElementById('bulk-contacts-input').value = '';
+      const fileInput = document.getElementById('bulk-contacts-file');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('bulk-file-label').textContent = 'Supports CSV, Excel paste, or one number per line';
+      updateBulkContactsPreview();
+    }
+
+    function downloadSampleContactsCsv() {
+      const sample = [
+        'Name,Phone,Country,Program',
+        'Ali Raza,+92 300 1234567,Germany,MS Data Science',
+        'Sara Khan,03219876543,UK,MSc Management',
+        'Hamza Tariq,+92 333 5551234,Australia,BS Computer Science'
+      ].join('\n');
+      const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'uni-help-contacts-template.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleBulkContactsFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('File must be smaller than 2 MB', 'error');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const content = typeof reader.result === 'string' ? reader.result : '';
+        document.getElementById('bulk-contacts-input').value = content;
+        document.getElementById('bulk-file-label').textContent = `Loaded: ${file.name}`;
+        updateBulkContactsPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    function normalizeBulkPhone(raw, defaultCode) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      const cleanCode = String(defaultCode || '').replace(/\D/g, '').slice(0, 4);
+      if (digits.startsWith('00') && digits.length > 10) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith('0') && cleanCode) {
+        digits = `${cleanCode}${digits.replace(/^0+/, '')}`;
+      } else if (cleanCode && digits.length >= 7 && digits.length <= 10 && !digits.startsWith(cleanCode)) {
+        digits = `${cleanCode}${digits}`;
+      }
+      return /^\d{8,18}$/.test(digits) ? digits : '';
+    }
+
+    function looksLikePhoneCell(cell) {
+      const s = String(cell || '').trim();
+      if (!s) return false;
+      const digits = s.replace(/\D/g, '');
+      if (digits.length < 7 || digits.length > 18) return false;
+      const stripped = s.replace(/[\d+\-().\s]/g, '');
+      return stripped.length <= 1;
+    }
+
+    function parseBulkContactsText(rawText, defaultCode, defaultCountry) {
+      const text = String(rawText || '').trim();
+      if (!text) return { contacts: [], duplicates: 0, invalid: 0 };
+
+      // Split into rows: support tab-separated (Excel/Sheets), semicolon-separated, or standard CSV
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      const hasTabs = lines.some((l) => l.includes('\t'));
+      let rows;
+      if (hasTabs) {
+        rows = lines.map((l) => l.split('\t').map((c) => c.trim()));
+      } else {
+        const hasCommas = lines.some((l) => l.includes(','));
+        const hasSemicolons = !hasCommas && lines.some((l) => l.includes(';'));
+        rows = hasSemicolons
+          ? lines.map((l) => l.split(';').map((c) => c.trim()))
+          : parseCsvRows(text);
+      }
+
+      if (rows.length === 0) return { contacts: [], duplicates: 0, invalid: 0 };
+
+      // Check if first row is a header
+      const firstLower = rows[0].map((c) => c.toLowerCase());
+      const headerKeywords = ['phone', 'whatsapp', 'number', 'mobile', 'tel', 'contact', 'name', 'student', 'country', 'program', 'course', 'stage', 'condition'];
+      const isHeader = firstLower.some((c) => headerKeywords.some((kw) => c === kw || c.includes('phone') || c.includes('whatsapp') || c.includes('mobile') || c === 'full name'));
+
+      let colMap = null;
+      let startIdx = 0;
+      if (isHeader) {
+        startIdx = 1;
+        colMap = {
+          name: firstLower.findIndex((c) => c.includes('name') || c === 'student'),
+          phone: firstLower.findIndex((c) => c.includes('phone') || c.includes('whatsapp') || c.includes('mobile') || c.includes('number') || c.includes('tel')),
+          country: firstLower.findIndex((c) => c.includes('country') || c.includes('destination')),
+          program: firstLower.findIndex((c) => c.includes('program') || c.includes('course') || c.includes('degree') || c.includes('subject')),
+          condition: firstLower.findIndex((c) => c.includes('stage') || c.includes('condition') || c.includes('status'))
+        };
+      }
+
+      const contacts = [];
+      const seenPhones = new Set();
+      let duplicates = 0;
+      let invalid = 0;
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const cols = rows[i];
+        if (!cols || cols.every((c) => !c)) continue;
+
+        let name = '';
+        let rawPhone = '';
+        let country = '';
+        let program = '';
+        let condition = '';
+
+        if (colMap && colMap.phone >= 0) {
+          rawPhone = cols[colMap.phone] || '';
+          name = colMap.name >= 0 ? cols[colMap.name] || '' : '';
+          country = colMap.country >= 0 ? cols[colMap.country] || '' : '';
+          program = colMap.program >= 0 ? cols[colMap.program] || '' : '';
+          condition = colMap.condition >= 0 ? cols[colMap.condition] || '' : '';
+        } else if (cols.length === 1) {
+          rawPhone = cols[0];
+        } else {
+          // Auto-detect whether col 0 or col 1 is the phone number
+          if (looksLikePhoneCell(cols[0]) && !looksLikePhoneCell(cols[1])) {
+            rawPhone = cols[0];
+            name = cols[1] || '';
+            country = cols[2] || '';
+            program = cols[3] || '';
+            condition = cols[4] || '';
+          } else {
+            name = cols[0] || '';
+            rawPhone = cols[1] || '';
+            country = cols[2] || '';
+            program = cols[3] || '';
+            condition = cols[4] || '';
+          }
+        }
+
+        const normalized = normalizeBulkPhone(rawPhone, defaultCode);
+        if (!normalized) {
+          invalid++;
+          continue;
+        }
+        if (seenPhones.has(normalized)) {
+          duplicates++;
+          continue;
+        }
+        seenPhones.add(normalized);
+
+        contacts.push({
+          name: name.trim(),
+          phone: normalized,
+          country: country.trim() || (defaultCountry && defaultCountry !== 'none' ? defaultCountry : ''),
+          program: program.trim(),
+          condition: condition.trim()
+        });
+      }
+
+      return { contacts, duplicates, invalid };
+    }
+
+    function updateBulkContactsPreview() {
+      const rawText = document.getElementById('bulk-contacts-input')?.value || '';
+      const defaultCode = document.getElementById('bulk-default-code')?.value || '';
+      const defaultCountry = document.getElementById('bulk-default-country')?.value || 'none';
+      const result = parseBulkContactsText(rawText, defaultCode, defaultCountry);
+      parsedBulkContacts = result.contacts;
+
+      const section = document.getElementById('bulk-preview-section');
+      const validPill = document.getElementById('bulk-valid-pill');
+      const dupPill = document.getElementById('bulk-dup-pill');
+      const invalidPill = document.getElementById('bulk-invalid-pill');
+      const tbody = document.getElementById('bulk-preview-body');
+      const moreEl = document.getElementById('bulk-preview-more');
+      const submitBtn = document.getElementById('bulk-import-submit-btn');
+
+      if (!rawText.trim()) {
+        section.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Import Contacts';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      validPill.textContent = `${result.contacts.length} valid contact${result.contacts.length === 1 ? '' : 's'} ready`;
+
+      if (result.duplicates > 0) {
+        dupPill.textContent = `${result.duplicates} duplicate${result.duplicates === 1 ? '' : 's'} merged`;
+        dupPill.classList.remove('hidden');
+      } else {
+        dupPill.classList.add('hidden');
+      }
+
+      if (result.invalid > 0) {
+        invalidPill.textContent = `${result.invalid} invalid row${result.invalid === 1 ? '' : 's'} skipped`;
+        invalidPill.classList.remove('hidden');
+      } else {
+        invalidPill.classList.add('hidden');
+      }
+
+      const previewRows = result.contacts.slice(0, 8);
+      if (previewRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-3 px-2.5 text-center text-slate-400">No valid WhatsApp numbers detected yet. Check country code or number format.</td></tr>`;
+        moreEl.classList.add('hidden');
+      } else {
+        tbody.innerHTML = previewRows
+          .map(
+            (c) => `
+            <tr>
+              <td class="py-1.5 px-2.5 font-medium text-slate-800">${escapeHtml(c.name || '+' + c.phone)}</td>
+              <td class="py-1.5 px-2.5 font-mono text-emerald-800">+${escapeHtml(c.phone)}</td>
+              <td class="py-1.5 px-2.5 text-slate-600">${escapeHtml(c.country || '—')}</td>
+              <td class="py-1.5 px-2.5 text-slate-600">${escapeHtml(c.program || '—')}</td>
+            </tr>
+          `
+          )
+          .join('');
+        if (result.contacts.length > 8) {
+          moreEl.textContent = `+ ${result.contacts.length - 8} more contact${result.contacts.length - 8 === 1 ? '' : 's'} ready to import`;
+          moreEl.classList.remove('hidden');
+        } else {
+          moreEl.classList.add('hidden');
+        }
+      }
+
+      submitBtn.disabled = result.contacts.length === 0;
+      submitBtn.textContent = result.contacts.length > 0 ? `Import ${result.contacts.length} Contact${result.contacts.length === 1 ? '' : 's'}` : 'Import Contacts';
+    }
+
+    async function submitBulkContactsImport() {
+      if (parsedBulkContacts.length === 0) {
+        showToast('Paste or upload at least one valid WhatsApp number first', 'error');
+        return;
+      }
+      if (parsedBulkContacts.length > 500) {
+        showToast('Please split imports into batches of 500 contacts or fewer', 'error');
+        return;
+      }
+
+      const defaultCountry = document.getElementById('bulk-default-country')?.value || 'none';
+      const defaultCondition = document.getElementById('bulk-default-condition')?.value || 'process_not_started';
+      const defaultCountryCode = (document.getElementById('bulk-default-code')?.value || '').trim();
+      const btn = document.getElementById('bulk-import-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Importing...';
+
+      try {
+        const res = await fetch('/api/whatsapp/conversations/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contacts: parsedBulkContacts,
+            defaultCountry,
+            defaultCondition,
+            defaultCountryCode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Bulk import failed');
+
+        if (Array.isArray(data.conversations)) {
+          applyConversationSnapshot(data.conversations);
+        } else {
+          await refreshLiveStore();
+        }
+        if (!selectedLeadPhone && Array.isArray(data.importedPhones) && data.importedPhones.length > 0) {
+          selectedLeadPhone = data.importedPhones[0];
+          renderLeadList();
+          renderActiveConversation();
+        }
+
+        clearBulkContactsInput();
+        closeBulkContactsModal();
+        const parts = [];
+        if (data.created > 0) parts.push(`${data.created} added`);
+        if (data.updated > 0) parts.push(`${data.updated} updated`);
+        if (data.skipped > 0) parts.push(`${data.skipped} skipped`);
+        showToast(`Bulk contacts imported: ${parts.join(', ') || 'done'}`);
+      } catch (err) {
+        showToast(err.message || 'Could not import contacts', 'error');
+        btn.disabled = false;
+        updateBulkContactsPreview();
       }
     }
 
