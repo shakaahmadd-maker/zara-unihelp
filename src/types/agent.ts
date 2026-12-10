@@ -141,6 +141,10 @@ export interface WhatsAppVerifyResult {
   displayPhoneNumber?: string;
   verifiedName?: string;
   qualityRating?: string;
+  phoneStatus?: string;
+  codeVerificationStatus?: string;
+  nameStatus?: string;
+  platformType?: string;
   checkedAt: string;
   error?: string;
 }

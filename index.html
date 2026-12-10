@@ -402,6 +402,9 @@
             <button onclick="document.getElementById('wa-file-input').click()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition" title="Attach image, PDF, audio, or document">
               📎
             </button>
+            <button onclick="openTemplateModal()" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold whitespace-nowrap transition" title="Send a Meta-approved WhatsApp template (required outside the 24-hour customer reply window)">
+              📋 Template
+            </button>
             <input
               id="manual-reply-input"
               type="text"
@@ -636,6 +639,7 @@
           </div>
         </div>
         <p id="wa-verify-error" class="hidden text-[10.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2"></p>
+        <p id="wa-registration-warning" class="hidden text-[10.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2"></p>
         <div class="space-y-2 pt-1">
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
             <span class="text-slate-500">Verified Business Name</span>
@@ -648,6 +652,10 @@
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
             <span class="text-slate-500">Phone Number ID</span>
             <span id="wa-phone-id" class="font-mono text-slate-800">—</span>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
+            <span class="text-slate-500">Meta Registration / Platform</span>
+            <span id="wa-phone-status" class="font-semibold text-slate-800">—</span>
           </div>
           <div class="p-2 bg-slate-50 border border-slate-200 rounded-lg flex justify-between gap-2">
             <span class="text-slate-500">Quality Rating / Graph API</span>
@@ -887,6 +895,45 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- SEND META WHATSAPP TEMPLATE MODAL                         -->
+  <!-- ========================================================= -->
+  <div id="template-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+      <div class="px-4 py-3 bg-emerald-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-xs">📋 Send WhatsApp Template</h3>
+          <p class="text-[10px] text-emerald-100 mt-0.5">
+            Required by Meta to initiate a chat outside the 24-hour customer reply window
+          </p>
+        </div>
+        <button onclick="closeTemplateModal()" class="text-emerald-200 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-[11px]">
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[10.5px] text-slate-700">
+          Recipient: <strong id="template-recipient-label" class="text-slate-900">—</strong>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Approved Meta Template Name *</label>
+          <input id="template-name-input" type="text" value="hello_world" placeholder="e.g., hello_world" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono text-[11px]" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Language Code *</label>
+          <input id="template-lang-input" type="text" value="en_US" placeholder="e.g., en_US" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono text-[11px]" />
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">
+          Once the student replies to this template (or messages your WhatsApp number directly), Meta opens a 24-hour free-form window so Zara AI and human counselors can chat freely.
+        </p>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeTemplateModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium">Cancel</button>
+        <button id="template-send-btn" onclick="sendTemplateToSelectedLead()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-semibold">
+          Send Template ➤
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- LIVE DATA ENGINE (NO DUMMY VALUES)                        -->
   <!-- ========================================================= -->
   <script>
@@ -1115,6 +1162,18 @@
       renderVisitorList();
       renderActiveVisitorChat();
       renderLiveMetrics();
+    }
+
+    function upsertConversation(conv) {
+      if (!conv || !conv.phone) return;
+      const idx = allConversations.findIndex((c) => c.phone === conv.phone);
+      const next = [...allConversations];
+      if (idx >= 0) {
+        next[idx] = conv;
+      } else {
+        next.unshift(conv);
+      }
+      applyConversationSnapshot(next);
     }
 
     async function refreshLiveStore(showFeedback = false) {
@@ -1509,9 +1568,17 @@
 
       const bodyText = msg.text ? `<p class="text-[11px] text-slate-800 leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</p>` : '';
       const statusText = msg.deliveryStatus === 'failed'
-        ? `<span class="text-rose-700 font-semibold" title="${escapeHtml(msg.deliveryError || 'Delivery failed')}">Failed</span>`
+        ? `<span class="text-rose-700 font-semibold">Failed</span>`
         : msg.deliveryStatus
         ? escapeHtml(msg.deliveryStatus)
+        : '';
+      const rawErr = msg.deliveryError || (msg.deliveryStatus === 'failed' ? 'Meta did not deliver this message. Check WhatsApp & Sync webhook logs for the exact code.' : '');
+      const is24hErr = /131047|24\s*hour|re-engagement/i.test(rawErr);
+      const errorBanner = (msg.deliveryStatus === 'failed' || msg.deliveryError)
+        ? `<div class="mt-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[9.5px] text-rose-800 leading-snug break-words">
+            <strong>WhatsApp delivery error:</strong> ${escapeHtml(rawErr)}
+            ${is24hErr ? '<div class="mt-0.5 text-rose-700">Tip: Click <strong>📋 Template</strong> below to open the 24-hour window first.</div>' : ''}
+          </div>`
         : '';
 
       if (msg.role === 'user') {
@@ -1531,7 +1598,7 @@
           <div class="flex justify-end">
             <div class="bg-sky-100 border border-sky-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
               <div class="text-[9.5px] font-semibold text-sky-900 mb-0.5">Human Counselor</div>
-              ${mediaHtml}${bodyText}
+              ${mediaHtml}${bodyText}${errorBanner}
               <div class="text-[9px] text-sky-800/80 text-right mt-0.5">${statusText} ${escapeHtml(msg.timestamp || '')}</div>
             </div>
           </div>
@@ -1542,7 +1609,7 @@
         <div class="flex justify-end">
           <div class="bg-[#d9fdd3] border border-emerald-200 rounded-2xl rounded-tr-xs px-3 py-1.5 max-w-[84%] shadow-xs">
             <div class="text-[9.5px] font-semibold text-emerald-900 mb-0.5">Zara AI (${escapeHtml(msg.aiModelUsed || 'Uni Help')})</div>
-            ${mediaHtml}${bodyText}
+            ${mediaHtml}${bodyText}${errorBanner}
             <div class="text-[9px] text-emerald-800/80 text-right mt-0.5">${statusText} ${escapeHtml(msg.timestamp || '')}</div>
           </div>
         </div>
@@ -1646,6 +1713,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not save instructions');
+        if (data.conversation) upsertConversation(data.conversation);
         const badge = document.getElementById('instr-saved-badge');
         badge.classList.remove('hidden');
         setTimeout(() => badge.classList.add('hidden'), 2500);
@@ -1673,10 +1741,11 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Follow-up failed');
-        if (data.delivery?.status === 'failed') {
-          showToast(`Generated reply, but WhatsApp delivery failed: ${data.delivery.error || 'Check Meta token'}`, 'error');
+        if (data.conversation) upsertConversation(data.conversation);
+        if (data.replyMessage?.deliveryStatus === 'failed') {
+          showToast(`Generated reply, but WhatsApp delivery failed: ${data.replyMessage.deliveryError || 'Check Meta status'}`, 'error');
         } else {
-          showToast('Zara generated and sent a real WhatsApp follow-up');
+          showToast('Zara generated and sent a WhatsApp follow-up');
         }
       } catch (err) {
         showToast(err.message || 'Failed to send AI follow-up', 'error');
@@ -1696,6 +1765,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to update stage');
+        if (data.conversation) upsertConversation(data.conversation);
         showToast(`Stage updated to "${CONDITION_META[newCondition]?.label || newCondition}"`);
       } catch (err) {
         showToast(err.message || 'Could not update stage', 'error');
@@ -1714,6 +1784,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to toggle AI');
+        if (data.conversation) upsertConversation(data.conversation);
         showToast(nextPaused ? 'Zara AI paused — human counselor takeover active' : 'Zara AI resumed for this student', 'info');
       } catch (err) {
         showToast(err.message || 'Could not toggle AI', 'error');
@@ -1773,6 +1844,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to send reply');
+        if (data.conversation) upsertConversation(data.conversation);
         input.value = '';
         clearWaAttachment();
         if (data.delivery?.status === 'failed') {
@@ -1785,6 +1857,57 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Send ➤';
+      }
+    }
+
+    function openTemplateModal() {
+      if (!selectedLeadPhone) {
+        showToast('Select a WhatsApp student conversation first', 'info');
+        return;
+      }
+      const conv = getWhatsAppLeads().find((c) => c.phone === selectedLeadPhone);
+      const label = conv
+        ? `${conv.contactName || formatDisplayPhone(conv.phone)} (${formatDisplayPhone(conv.phone)})`
+        : formatDisplayPhone(selectedLeadPhone);
+      document.getElementById('template-recipient-label').textContent = label;
+      const modal = document.getElementById('template-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTemplateModal() {
+      const modal = document.getElementById('template-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function sendTemplateToSelectedLead() {
+      if (!selectedLeadPhone) return;
+      const templateName = (document.getElementById('template-name-input')?.value || '').trim() || 'hello_world';
+      const languageCode = (document.getElementById('template-lang-input')?.value || '').trim() || 'en_US';
+      const btn = document.getElementById('template-send-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/whatsapp/send-template', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: selectedLeadPhone, templateName, languageCode })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to send template');
+        if (data.conversation) upsertConversation(data.conversation);
+        closeTemplateModal();
+        if (data.delivery?.status === 'failed') {
+          showToast(`Template failed: ${data.delivery.error || 'Check Meta template status'}`, 'error');
+        } else {
+          showToast(`Sent WhatsApp template "${templateName}"`);
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not send template', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Template ➤';
       }
     }
 
@@ -1914,7 +2037,8 @@
             body: JSON.stringify({ instructions: customInstr })
           });
           const data = await res.json();
-          if (res.ok && data.delivery?.status !== 'failed') sent++;
+          if (data.conversation) upsertConversation(data.conversation);
+          if (res.ok && data.replyMessage?.deliveryStatus !== 'failed') sent++;
           else failed++;
         } catch (_) {
           failed++;
@@ -2070,7 +2194,9 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ phone: v.phone, aiPaused: !v.aiPaused })
         });
-        if (!res.ok) throw new Error('Could not toggle AI');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not toggle AI');
+        if (data.conversation) upsertConversation(data.conversation);
         showToast(!v.aiPaused ? 'Zara AI paused for this website visitor' : 'Zara AI resumed', 'info');
       } catch (err) {
         showToast(err.message || 'Action failed', 'error');
@@ -2092,6 +2218,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not send reply');
+        if (data.conversation) upsertConversation(data.conversation);
         input.value = '';
         showToast('Reply delivered to website visitor chat');
       } catch (err) {
@@ -2488,6 +2615,17 @@
       document.getElementById('wa-verified-name').textContent = v?.verifiedName || '—';
       document.getElementById('wa-display-number').textContent = v?.displayPhoneNumber || '—';
       document.getElementById('wa-phone-id').textContent = waStatus.activePhoneNumberId || 'Not set';
+      const phoneStatusParts = [v?.phoneStatus, v?.codeVerificationStatus, v?.platformType].filter(Boolean);
+      document.getElementById('wa-phone-status').textContent = phoneStatusParts.length > 0 ? phoneStatusParts.join(' · ') : 'Click Verify Live';
+      const regWarnEl = document.getElementById('wa-registration-warning');
+      if (regWarnEl) {
+        if (v?.phoneStatus && v.phoneStatus !== 'CONNECTED') {
+          regWarnEl.textContent = `Meta reports this number status as "${v.phoneStatus}" (not CONNECTED). Register the number in Meta WhatsApp Manager → Phone Numbers and subscribe your app to "messages" webhooks so live incoming and outgoing messages work.`;
+          regWarnEl.classList.remove('hidden');
+        } else {
+          regWarnEl.classList.add('hidden');
+        }
+      }
       document.getElementById('wa-quality-graph').textContent = `${v?.qualityRating || '—'} · ${waStatus.graphApiVersion || '—'}`;
       document.getElementById('wa-webhook-url').textContent = `${window.location.origin}${waStatus.webhookPath || '/api/whatsapp/webhook'}`;
       document.getElementById('wa-gemini-status').textContent = waStatus.hasGeminiKey ? 'Connected (gemini-3.5-flash-lite)' : 'Missing GEMINI_API_KEY';
@@ -2505,11 +2643,11 @@
         eventsEl.innerHTML = events
           .map(
             (ev) => `
-            <div class="py-2 flex items-center justify-between gap-2">
+            <div class="py-2 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <span class="font-mono text-[10px] font-semibold text-slate-700">${escapeHtml(ev.method)} ${escapeHtml(ev.status)}</span>
                 <span class="ml-1.5 text-[10.5px] font-medium text-slate-900">${escapeHtml(ev.event)}</span>
-                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(ev.detail || '')}</p>
+                <p class="text-[10px] text-slate-600 break-words mt-0.5">${escapeHtml(ev.detail || '')}</p>
               </div>
               <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(ev.timestamp || '')}</span>
             </div>
@@ -2566,6 +2704,17 @@
       loadAutomationRules();
       loadWhatsAppStatus();
       connectRealtimeStream();
+
+      // Background polling fallback in case a reverse proxy interrupts SSE
+      setInterval(() => {
+        if (!document.hidden) refreshLiveStore(false);
+      }, 8000);
+      setInterval(() => {
+        const waTab = document.getElementById('view-whatsapp');
+        if (!document.hidden && waTab && !waTab.classList.contains('hidden')) {
+          loadWhatsAppStatus();
+        }
+      }, 10000);
     });
   </script>
 </body>

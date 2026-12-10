@@ -52,7 +52,7 @@ const ALLOWED_GRAPH_VERSIONS = [
   'v21.0',
 ] as const;
 const DEFAULT_GRAPH_API_VERSION = 'v25.0';
-const BUSINESS_SELF_PHONE = '19178094906';
+const BUSINESS_SELF_PHONE = '923217336911';
 const DEFAULT_EXTERNAL_TEST_PHONE = '923229524271';
 const DEFAULT_ADMIN_ALERT_PHONE = '923229524271';
 const DATA_DIR = process.env.DATA_DIR?.trim()
@@ -1343,6 +1343,78 @@ async function sendWhatsAppTextMessage(
   }
 }
 
+async function sendWhatsAppTemplateMessage(
+  toPhone: string,
+  templateName = 'hello_world',
+  languageCode = 'en_US'
+): Promise<{
+  status: 'sent' | 'simulated' | 'failed' | 'skipped_self';
+  waMessageId?: string;
+  error?: string;
+}> {
+  const normalizedRecipient = toPhone.replace(/\D/g, '');
+  if (!normalizedRecipient) {
+    return { status: 'failed', error: 'Recipient phone number is empty or invalid.' };
+  }
+  if (isBusinessSelfNumber(normalizedRecipient)) {
+    return { status: 'skipped_self', error: 'Cannot send a template to your own business WhatsApp number.' };
+  }
+
+  const token = cleanEnvValue(process.env.WHATSAPP_ACCESS_TOKEN);
+  const phoneIdCheck = getEffectivePhoneNumberId();
+  if (!token || !phoneIdCheck.cleaned) {
+    return { status: 'simulated' };
+  }
+  if (!phoneIdCheck.valid) {
+    return {
+      status: 'failed',
+      error: phoneIdCheck.warning || 'Invalid WHATSAPP_PHONE_NUMBER_ID format.',
+    };
+  }
+
+  try {
+    const response = await fetch(
+      `https://graph.facebook.com/${getEffectiveGraphApiVersion()}/${encodeURIComponent(phoneIdCheck.cleaned)}/messages`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: normalizedRecipient,
+          type: 'template',
+          template: {
+            name: templateName.trim() || 'hello_world',
+            language: { code: languageCode.trim() || 'en_US' },
+          },
+        }),
+      }
+    );
+
+    const rawBody = await response.text();
+    if (!response.ok) {
+      const friendlyError = formatMetaGraphError(response.status, rawBody);
+      console.error('[WhatsApp Template send error]', response.status, friendlyError, rawBody);
+      return { status: 'failed', error: friendlyError };
+    }
+
+    let waMessageId: string | undefined;
+    try {
+      const parsed = JSON.parse(rawBody) as { messages?: Array<{ id?: string }> };
+      waMessageId = parsed.messages?.[0]?.id;
+    } catch {
+      // Ignore non-JSON body
+    }
+    return { status: 'sent', waMessageId };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error sending template message';
+    return { status: 'failed', error: message };
+  }
+}
+
 const ALLOWED_OUTBOUND_MEDIA_MIMES = new Set([
   'image/jpeg',
   'image/jpg',
@@ -2318,17 +2390,31 @@ async function verifyLiveMetaConnection(): Promise<WhatsAppVerifyResult> {
   }
 
   try {
-    const url = `https://graph.facebook.com/${getEffectiveGraphApiVersion()}/${encodeURIComponent(
+    const baseUrl = `https://graph.facebook.com/${getEffectiveGraphApiVersion()}/${encodeURIComponent(
       phoneIdCheck.cleaned
-    )}?fields=display_phone_number,verified_name,quality_rating`;
-    const res = await fetch(url, {
+    )}`;
+    const richFields =
+      'display_phone_number,verified_name,quality_rating,status,code_verification_status,name_status,platform_type';
+    let res = await fetch(`${baseUrl}?fields=${richFields}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    const bodyText = await res.text();
+    let bodyText = await res.text();
+    // Fallback if a Graph version rejects any optional diagnostic field
+    if (!res.ok && res.status === 400 && /nonexisting field|tried accessing/i.test(bodyText)) {
+      res = await fetch(
+        `${baseUrl}?fields=display_phone_number,verified_name,quality_rating`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      bodyText = await res.text();
+    }
     let parsed: {
       display_phone_number?: string;
       verified_name?: string;
       quality_rating?: string;
+      status?: string;
+      code_verification_status?: string;
+      name_status?: string;
+      platform_type?: string;
       error?: { message?: string };
     } = {};
     try {
@@ -2352,6 +2438,10 @@ async function verifyLiveMetaConnection(): Promise<WhatsAppVerifyResult> {
       displayPhoneNumber: parsed.display_phone_number || undefined,
       verifiedName: parsed.verified_name || undefined,
       qualityRating: parsed.quality_rating || undefined,
+      phoneStatus: parsed.status || undefined,
+      codeVerificationStatus: parsed.code_verification_status || undefined,
+      nameStatus: parsed.name_status || undefined,
+      platformType: parsed.platform_type || undefined,
       checkedAt,
     };
   } catch (err) {
@@ -2523,8 +2613,9 @@ app.get('/api/whatsapp/conversations', (_req, res) => {
 // Server-Sent Events stream for real-time inbox updates
 app.get('/api/whatsapp/events', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
 
   sseClients.add(res);
@@ -2706,6 +2797,46 @@ app.post('/api/whatsapp/reply', async (req, res) => {
     waMessageId: delivery.waMessageId,
     role: 'human_agent',
     text: trimmedText,
+    timestamp: formatTimestamp(),
+    deliveryStatus: delivery.status,
+    deliveryError: delivery.error,
+  });
+  conv.lastActiveAt = new Date().toISOString();
+  persistStore();
+  broadcastSnapshot();
+  res.json({ conversation: conv, delivery });
+});
+
+// Send a Meta-approved WhatsApp Template (required to start a conversation outside the 24-hour customer window)
+app.post('/api/whatsapp/send-template', async (req, res) => {
+  const { phone, templateName, languageCode } = req.body as {
+    phone?: string;
+    templateName?: string;
+    languageCode?: string;
+  };
+  if (!phone?.trim()) {
+    res.status(400).json({ error: 'Conversation phone number is required.' });
+    return;
+  }
+  const conv = findConversationById(phone);
+  if (!conv) {
+    res.status(404).json({ error: 'Conversation not found.' });
+    return;
+  }
+  if (conv.channel === 'website') {
+    res.status(400).json({ error: 'WhatsApp templates can only be sent to WhatsApp conversations.' });
+    return;
+  }
+
+  const tplName = (templateName || 'hello_world').trim().slice(0, 120);
+  const langCode = (languageCode || 'en_US').trim().slice(0, 20);
+  const delivery = await sendWhatsAppTemplateMessage(conv.phone, tplName, langCode);
+
+  conv.messages.push({
+    id: `tpl-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    waMessageId: delivery.waMessageId,
+    role: 'human_agent',
+    text: `[WhatsApp Template: ${tplName} (${langCode})]`,
     timestamp: formatTimestamp(),
     deliveryStatus: delivery.status,
     deliveryError: delivery.error,
@@ -3929,12 +4060,21 @@ const handleWhatsAppWebhookPost = async (req: Request, res: Response) => {
   }
 
   if (messageCount === 0) {
+    const statusSummaries = allStatuses.map((s) => {
+      const st = s.status || 'unknown';
+      const to = s.recipient_id ? `+${s.recipient_id.replace(/\D/g, '')}` : '';
+      const err = s.errors?.[0];
+      const errText = err
+        ? ` — [${err.code || 'err'}] ${err.title || ''}${err.message ? `: ${err.message}` : ''}`.trim()
+        : '';
+      return `${st}${to ? ` (${to})` : ''}${errText}`;
+    });
     recordWebhookEvent(
       'POST',
       200,
       'statuses_only',
-      statusCount > 0
-        ? `Processed ${statusCount} status receipt(s) (${statusUpdatesApplied} message(s) updated).`
+      statusSummaries.length > 0
+        ? `Status: ${statusSummaries.join(' | ')}`
         : 'Received empty WhatsApp webhook event.'
     );
     res.sendStatus(200);
